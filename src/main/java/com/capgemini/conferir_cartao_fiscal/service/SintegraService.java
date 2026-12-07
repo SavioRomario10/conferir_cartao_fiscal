@@ -1,6 +1,6 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
-import com.capgemini.conferir_cartao_fiscal.model.Empresa;
+import com.capgemini.conferir_cartao_fiscal.model.DTO.SintegraResponse;
 import org.springframework.stereotype.Service;
 
 import org.springframework.web.client.RestClient;
@@ -11,14 +11,15 @@ public class SintegraService {
     private final RestClient restClient =
             RestClient.create();
 
-    public Empresa consultar(String cnpj) {
+    public SintegraResponse consultar(
+            String cnpj) {
 
         String url =
-                "https://sua-api?cnpj=" + cnpj;
+                "https://brasilapi.com.br/api/cnpj/v1/" + cnpj;
 
         return restClient.get()
                 .uri(url)
                 .retrieve()
-                .body(Empresa.class);
+                .body(SintegraResponse.class);
     }
 }
