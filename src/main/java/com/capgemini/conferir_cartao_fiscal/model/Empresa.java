@@ -3,66 +3,22 @@ package com.capgemini.conferir_cartao_fiscal.model;
 public class Empresa {
 
     private String cnpj;
-    private String inscricaoEstadual;
     private String nomeEmpresarial;
-    private String nomeFantasia;
     private String cep;
     private String uf;
     private String municipio;
     private String bairro;
     private String logradouro;
+    private String complemento;
     private String numero;
+    private Integer codigoUf;
+    private Integer codigoMunicipio;
 
-    public Empresa(){}
-
-    public Empresa(String bairro, String cep, String cnpj, String inscricaoEstadual, String logradouro, String municipio, String nomeEmpresarial, String nomeFantasia, String numero, String uf) {
-        this.bairro = bairro;
-        this.cep = cep;
-        this.cnpj = cnpj;
-        this.inscricaoEstadual = inscricaoEstadual;
-        this.logradouro = logradouro;
-        this.municipio = municipio;
-        this.nomeEmpresarial = nomeEmpresarial;
-        this.nomeFantasia = nomeFantasia;
-        this.numero = numero;
-        this.uf = uf;
-    }
-
-    public String getBairro() {
-        return bairro;
-    }
-    public void setBairro(String bairro) {
-        this.bairro = bairro;
-    }
-    public String getCep() {
-        return cep;
-    }
-    public void setCep(String cep) {
-        this.cep = cep;
-    }
     public String getCnpj() {
         return cnpj;
     }
     public void setCnpj(String cnpj) {
         this.cnpj = cnpj;
-    }
-    public String getInscricaoEstadual() {
-        return inscricaoEstadual;
-    }
-    public void setInscricaoEstadual(String inscricaoEstadual) {
-        this.inscricaoEstadual = inscricaoEstadual;
-    }
-    public String getLogradouro() {
-        return logradouro;
-    }
-    public void setLogradouro(String logradouro) {
-        this.logradouro = logradouro;
-    }
-    public String getMunicipio() {
-        return municipio;
-    }
-    public void setMunicipio(String municipio) {
-        this.municipio = municipio;
     }
     public String getNomeEmpresarial() {
         return nomeEmpresarial;
@@ -70,11 +26,41 @@ public class Empresa {
     public void setNomeEmpresarial(String nomeEmpresarial) {
         this.nomeEmpresarial = nomeEmpresarial;
     }
-    public String getNomeFantasia() {
-        return nomeFantasia;
+    public String getCep() {
+        return cep;
     }
-    public void setNomeFantasia(String nomeFantasia) {
-        this.nomeFantasia = nomeFantasia;
+    public void setCep(String cep) {
+        this.cep = cep;
+    }
+    public String getUf() {
+        return uf;
+    }
+    public void setUf(String uf) {
+        this.uf = uf;
+    }
+    public String getMunicipio() {
+        return municipio;
+    }
+    public void setMunicipio(String municipio) {
+        this.municipio = municipio;
+    }
+    public String getBairro() {
+        return bairro;
+    }
+    public void setBairro(String bairro) {
+        this.bairro = bairro;
+    }
+    public String getLogradouro() {
+        return logradouro;
+    }
+    public void setLogradouro(String logradouro) {
+        this.logradouro = logradouro;
+    }
+    public String getComplemento() {
+        return complemento;
+    }
+    public void setComplemento(String complemento) {
+        this.complemento = complemento;
     }
     public String getNumero() {
         return numero;
@@ -82,10 +68,33 @@ public class Empresa {
     public void setNumero(String numero) {
         this.numero = numero;
     }
-    public String getUf() {
-        return uf;
+    public Integer getCodigoUf() {
+        return codigoUf;
     }
-    public void setUf(String uf) {
-        this.uf = uf;
+    public void setCodigoUf(Integer codigoUf) {
+        this.codigoUf = codigoUf;
+    }
+    public Integer getCodigoMunicipio() {
+        return codigoMunicipio;
+    }
+    public void setCodigoMunicipio(Integer codigoMunicipio) {
+        this.codigoMunicipio = codigoMunicipio;
+    }
+
+    @Override
+    public String toString() {
+        return "Empresa{" +
+                "bairro='" + bairro + '\'' +
+                ", cnpj='" + cnpj + '\'' +
+                ", nomeEmpresarial='" + nomeEmpresarial + '\'' +
+                ", cep='" + cep + '\'' +
+                ", uf='" + uf + '\'' +
+                ", municipio='" + municipio + '\'' +
+                ", logradouro='" + logradouro + '\'' +
+                ", complemento='" + complemento + '\'' +
+                ", numero='" + numero + '\'' +
+                ", codigoUf=" + codigoUf +
+                ", codigoMunicipio=" + codigoMunicipio +
+                '}';
     }
 }

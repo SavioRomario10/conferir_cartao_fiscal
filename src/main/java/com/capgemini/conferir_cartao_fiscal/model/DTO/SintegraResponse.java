@@ -13,15 +13,17 @@ public class SintegraResponse {
     private String cep;
     private String uf;
     private String municipio;
+    private String complemento;
     private String bairro;
     private String logradouro;
     private String numero;
 
     public SintegraResponse() {}
-    public SintegraResponse(String bairro, String cep, String cnpj, String inscricao_estadual, String logradouro, String municipio, String nome_empresarial, String nome_fantasia, String numero, String uf) {
+    public SintegraResponse(String bairro, String cep, String cnpj, String complemento, String inscricao_estadual, String logradouro, String municipio, String nome_empresarial, String nome_fantasia, String numero, String uf) {
         this.bairro = bairro;
         this.cep = cep;
         this.cnpj = cnpj;
+        this.complemento = complemento;
         this.inscricao_estadual = inscricao_estadual;
         this.logradouro = logradouro;
         this.municipio = municipio;
@@ -78,6 +80,12 @@ public class SintegraResponse {
     }
     public void setNome_fantasia(String nome_fantasia) {
         this.nome_fantasia = nome_fantasia;
+    }
+    public String getComplemento() {
+        return complemento;
+    }
+    public void setComplemento(String complemento) {
+        this.complemento = complemento;
     }
     public String getNumero() {
         return numero;
