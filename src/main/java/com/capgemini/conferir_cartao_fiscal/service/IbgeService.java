@@ -4,6 +4,7 @@ import com.capgemini.conferir_cartao_fiscal.model.DTO.MunicipioIbgeResponse;
 import com.capgemini.conferir_cartao_fiscal.model.DTO.UfIbgeResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import java.text.Normalizer;
 
 @Service
 public class IbgeService {
@@ -32,13 +33,21 @@ public class IbgeService {
         MunicipioIbgeResponse[] municipios =
                 buscarMunicipiosPorUf(uf);
 
+        System.out.println("Municipio recebido: " + municipio);
+
         if (municipios == null) {
+            System.out.println("Array veio nulo");
             return null;
         }
 
+        System.out.println("Quantidade: " + municipios.length);
+
         for (MunicipioIbgeResponse item : municipios) {
-            if (item.getNome()
-                    .equalsIgnoreCase(municipio)) {
+
+            if (normalizar(item.getNome())
+                    .equals(normalizar(municipio))) {
+
+
                 return item.getId();
             }
         }
@@ -60,5 +69,18 @@ public class IbgeService {
                         .body(UfIbgeResponse.class);
 
         return uf.getId();
+    }
+
+    private String normalizar(String texto) {
+
+        if (texto == null) {
+            return "";
+        }
+
+        return Normalizer
+                .normalize(texto, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toUpperCase()
+                .trim();
     }
 }
