@@ -4,7 +4,7 @@
         xmlns="http://jasperreports.sourceforge.net/jasperreports"
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
- http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+    http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
         name="empresa"
         pageWidth="595"
         pageHeight="842"
@@ -29,72 +29,107 @@
     <parameter name="CODIGO_MUNICIPIO" class="java.lang.Integer"/>
 
     <title>
-        <band height="380">
+        <band height="500">
+
+            <!-- Título -->
 
             <staticText>
-                <reportElement x="0" y="0" width="500" height="30"/>
+                <reportElement x="0" y="0" width="555" height="30"/>
+                <textElement textAlignment="Center">
+                    <font size="18" isBold="true"/>
+                </textElement>
                 <text><![CDATA[CARTÃO FISCAL]]></text>
             </staticText>
 
-            <textField>
-                <reportElement x="0" y="40" width="500" height="20"/>
-                <textFieldExpression><![CDATA[ "Loja: " + $P{NOME_LOJA} ]]>
-                </textFieldExpression>
-            </textField>
+            <!-- Loja -->
 
             <textField>
-                <reportElement x="0" y="100" width="500" height="20"/>
-                <textFieldExpression><![CDATA[ "IE: " + $P{INSCRICAO_ESTADUAL} ]]></textFieldExpression>
+                <reportElement x="0" y="50" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Sigla: " + $P{NOME_LOJA}]]></textFieldExpression>
             </textField>
 
-            <textField>
-                <reportElement x="0" y="40" width="500" height="20"/>
-                <textFieldExpression><![CDATA["Empresa: " + $P{NOME_EMPRESARIAL}]]></textFieldExpression>
-            </textField>
+            <!-- Razão Social -->
 
             <textField>
-                <reportElement x="0" y="70" width="500" height="20"/>
+                <reportElement x="0" y="80" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Razão Social: " + $P{NOME_EMPRESARIAL}]]></textFieldExpression>
+            </textField>
+
+            <!-- CNPJ -->
+
+            <textField>
+                <reportElement x="0" y="110" width="555" height="20"/>
                 <textFieldExpression><![CDATA["CNPJ: " + $P{CNPJ}]]></textFieldExpression>
             </textField>
 
+            <!-- IE -->
+
             <textField>
-                <reportElement x="0" y="100" width="500" height="20"/>
+                <reportElement x="0" y="140" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Inscrição Estadual: " + $P{INSCRICAO_ESTADUAL}]]></textFieldExpression>
+            </textField>
+
+            <!-- CEP -->
+
+            <textField>
+                <reportElement x="0" y="170" width="555" height="20"/>
                 <textFieldExpression><![CDATA["CEP: " + $P{CEP}]]></textFieldExpression>
             </textField>
 
-            <textField>
-                <reportElement x="0" y="130" width="500" height="20"/>
-                <textFieldExpression><![CDATA["Cidade: " + $P{MUNICIPIO}]]></textFieldExpression>
-            </textField>
+            <!-- Logradouro -->
 
             <textField>
-                <reportElement x="0" y="160" width="500" height="20"/>
-                <textFieldExpression><![CDATA["Código Município: " + $P{CODIGO_MUNICIPIO}]]></textFieldExpression>
-            </textField>
-
-            <textField>
-                <reportElement x="0" y="190" width="500" height="20"/>
-                <textFieldExpression><![CDATA["Código UF: " + $P{CODIGO_UF}]]></textFieldExpression>
-            </textField>
-
-            <textField>
-                <reportElement x="0" y="220" width="500" height="20"/>
-                <textFieldExpression><![CDATA["Bairro: " + $P{BAIRRO}]]></textFieldExpression>
-            </textField>
-
-            <textField>
-                <reportElement x="0" y="250" width="500" height="20"/>
+                <reportElement x="0" y="200" width="555" height="20"/>
                 <textFieldExpression><![CDATA["Logradouro: " + $P{LOGRADOURO}]]></textFieldExpression>
             </textField>
 
+            <!-- Número -->
+
             <textField>
-                <reportElement x="0" y="280" width="500" height="20"/>
+                <reportElement x="0" y="230" width="555" height="20"/>
                 <textFieldExpression><![CDATA["Número: " + $P{NUMERO}]]></textFieldExpression>
             </textField>
 
+            <!-- Complemento -->
+
             <textField>
-                <reportElement x="0" y="310" width="500" height="20"/>
+                <reportElement x="0" y="260" width="555" height="20"/>
                 <textFieldExpression><![CDATA["Complemento: " + $P{COMPLEMENTO}]]></textFieldExpression>
+            </textField>
+
+            <!-- Bairro -->
+
+            <textField>
+                <reportElement x="0" y="290" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Bairro: " + $P{BAIRRO}]]></textFieldExpression>
+            </textField>
+
+            <!-- Município -->
+
+            <textField>
+                <reportElement x="0" y="320" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Município: " + $P{MUNICIPIO}]]></textFieldExpression>
+            </textField>
+
+            <!-- UF -->
+
+            <textField>
+                <reportElement x="0" y="350" width="555" height="20"/>
+                <textFieldExpression><![CDATA["UF: " + $P{UF}]]></textFieldExpression>
+            </textField>
+
+            <!-- Código Município -->
+
+            <textField>
+                <reportElement x="0" y="380" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Código Município IBGE: " + $P{CODIGO_MUNICIPIO}]]></textFieldExpression>
+            </textField>
+
+            <!-- Código UF -->
+
+            <textField>
+                <reportElement x="0" y="410" width="555" height="20"/>
+                <textFieldExpression><![CDATA["Código UF IBGE: " + $P{CODIGO_UF}]]></textFieldExpression>
             </textField>
 
         </band>

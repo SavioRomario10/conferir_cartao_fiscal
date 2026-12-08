@@ -112,4 +112,11 @@ public class ExcelService {
 
         return lojas;
     }
+
+    public List<LojaExcel> listarLojas()
+            throws Exception {
+
+        return lerPlanilha(
+                "entrada/lojas.xlsx");
+    }
 }

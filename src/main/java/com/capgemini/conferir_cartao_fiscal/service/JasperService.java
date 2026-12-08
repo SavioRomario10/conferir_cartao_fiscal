@@ -37,7 +37,7 @@ public class JasperService {
                 new HashMap<>();
 
         parametros.put(
-                "SIGLA",
+                "NOME_LOJA",
                 empresa.getSigla());
 
         parametros.put(
@@ -105,6 +105,10 @@ public class JasperService {
         String nomeArquivo =
                 "pdfs/"
                         + empresa.getSigla()
+                        .replace("/", "-")
+                        .replace("\\", "-")
+                        .replace(":", "-")
+                        .trim()
                         + ".pdf";
 
         JasperExportManager.exportReportToPdfFile(

@@ -4,10 +4,19 @@ import com.capgemini.conferir_cartao_fiscal.model.dto.MunicipioIbgeResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.UfIbgeResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+
 import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class IbgeService {
+
+    private final Map<String, Integer> cacheMunicipios =
+            new HashMap<>();
+
+    private final Map<String, Integer> cacheUfs =
+            new HashMap<>();
 
     private final RestClient restClient =
             RestClient.create();
@@ -30,23 +39,31 @@ public class IbgeService {
             String uf,
             String municipio) {
 
+        String chave =
+                normalizar(uf)
+                        + "|"
+                        + normalizar(municipio);
+
+        // CACHE
+        if (cacheMunicipios.containsKey(chave)) {
+            return cacheMunicipios.get(chave);
+        }
+
         MunicipioIbgeResponse[] municipios =
                 buscarMunicipiosPorUf(uf);
 
-        System.out.println("Municipio recebido: " + municipio);
-
         if (municipios == null) {
-            System.out.println("Array veio nulo");
             return null;
         }
-
-        System.out.println("Quantidade: " + municipios.length);
 
         for (MunicipioIbgeResponse item : municipios) {
 
             if (normalizar(item.getNome())
                     .equals(normalizar(municipio))) {
 
+                cacheMunicipios.put(
+                        chave,
+                        item.getId());
 
                 return item.getId();
             }
@@ -58,6 +75,14 @@ public class IbgeService {
     public Integer obterCodigoUf(
             String siglaUf) {
 
+        String chave =
+                normalizar(siglaUf);
+
+        // CACHE
+        if (cacheUfs.containsKey(chave)) {
+            return cacheUfs.get(chave);
+        }
+
         String url =
                 "https://servicodados.ibge.gov.br/api/v1/localidades/estados/"
                         + siglaUf;
@@ -68,10 +93,19 @@ public class IbgeService {
                         .retrieve()
                         .body(UfIbgeResponse.class);
 
+        if (uf == null) {
+            return null;
+        }
+
+        cacheUfs.put(
+                chave,
+                uf.getId());
+
         return uf.getId();
     }
 
-    private String normalizar(String texto) {
+    private String normalizar(
+            String texto) {
 
         if (texto == null) {
             return "";
