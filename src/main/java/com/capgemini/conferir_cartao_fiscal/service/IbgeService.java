@@ -1,7 +1,7 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
-import com.capgemini.conferir_cartao_fiscal.model.DTO.MunicipioIbgeResponse;
-import com.capgemini.conferir_cartao_fiscal.model.DTO.UfIbgeResponse;
+import com.capgemini.conferir_cartao_fiscal.model.dto.MunicipioIbgeResponse;
+import com.capgemini.conferir_cartao_fiscal.model.dto.UfIbgeResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import java.text.Normalizer;

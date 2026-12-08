@@ -1,17 +1,17 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
-import com.capgemini.conferir_cartao_fiscal.model.DTO.SintegraResponse;
+import com.capgemini.conferir_cartao_fiscal.model.dto.BrasilApiResponse;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EmpresaService {
 
-    private final SintegraService brasilApiService;
+    private final BrasilApiService brasilApiService;
     private final IbgeService ibgeService;
 
     public EmpresaService(
-            SintegraService brasilApiService,
+            BrasilApiService brasilApiService,
             IbgeService ibgeService) {
 
         this.brasilApiService = brasilApiService;
@@ -21,7 +21,7 @@ public class EmpresaService {
     public Empresa buscarEmpresa(
             String cnpj) {
 
-        SintegraResponse response =
+        BrasilApiResponse response =
                 brasilApiService.consultar(cnpj);
 
         Empresa empresa =

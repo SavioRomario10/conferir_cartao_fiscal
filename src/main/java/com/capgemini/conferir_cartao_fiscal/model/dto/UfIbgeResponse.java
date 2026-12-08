@@ -1,4 +1,4 @@
-package com.capgemini.conferir_cartao_fiscal.model.DTO;
+package com.capgemini.conferir_cartao_fiscal.model.dto;
 
 public class UfIbgeResponse {
 

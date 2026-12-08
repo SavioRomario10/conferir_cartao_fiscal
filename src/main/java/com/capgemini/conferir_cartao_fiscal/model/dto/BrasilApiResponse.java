@@ -1,8 +1,8 @@
-package com.capgemini.conferir_cartao_fiscal.model.DTO;
+package com.capgemini.conferir_cartao_fiscal.model.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class SintegraResponse {
+public class BrasilApiResponse {
 
     private String cnpj;
     private String inscricao_estadual;
@@ -18,8 +18,8 @@ public class SintegraResponse {
     private String logradouro;
     private String numero;
 
-    public SintegraResponse() {}
-    public SintegraResponse(String bairro, String cep, String cnpj, String complemento, String inscricao_estadual, String logradouro, String municipio, String nome_empresarial, String nome_fantasia, String numero, String uf) {
+    public BrasilApiResponse() {}
+    public BrasilApiResponse(String bairro, String cep, String cnpj, String complemento, String inscricao_estadual, String logradouro, String municipio, String nome_empresarial, String nome_fantasia, String numero, String uf) {
         this.bairro = bairro;
         this.cep = cep;
         this.cnpj = cnpj;
