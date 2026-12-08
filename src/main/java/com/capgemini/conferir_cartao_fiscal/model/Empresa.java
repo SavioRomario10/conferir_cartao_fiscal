@@ -2,6 +2,8 @@ package com.capgemini.conferir_cartao_fiscal.model;
 
 public class Empresa {
 
+    private String sigla;
+    private String inscricaoEstadual;
     private String cnpj;
     private String nomeEmpresarial;
     private String cep;
@@ -14,6 +16,18 @@ public class Empresa {
     private Integer codigoUf;
     private Integer codigoMunicipio;
 
+    public String getSigla() {
+        return sigla;
+    }
+    public void setSigla(String sigla) {
+        this.sigla = sigla;
+    }
+    public String getInscricaoEstadual() {
+        return inscricaoEstadual;
+    }
+    public void setInscricaoEstadual(String inscricaoEstadual) {
+        this.inscricaoEstadual = inscricaoEstadual;
+    }
     public String getCnpj() {
         return cnpj;
     }
@@ -85,6 +99,8 @@ public class Empresa {
     public String toString() {
         return "Empresa{" +
                 "bairro='" + bairro + '\'' +
+                ", sigla='" + sigla + '\'' +
+                ", inscricaoEstadual='" + inscricaoEstadual + '\'' +
                 ", cnpj='" + cnpj + '\'' +
                 ", nomeEmpresarial='" + nomeEmpresarial + '\'' +
                 ", cep='" + cep + '\'' +

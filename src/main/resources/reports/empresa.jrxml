@@ -14,6 +14,8 @@
         topMargin="20"
         bottomMargin="20">
 
+    <parameter name="NOME_LOJA" class="java.lang.String"/>
+    <parameter name="INSCRICAO_ESTADUAL" class="java.lang.String"/>
     <parameter name="CNPJ" class="java.lang.String"/>
     <parameter name="NOME_EMPRESARIAL" class="java.lang.String"/>
     <parameter name="CEP" class="java.lang.String"/>
@@ -33,6 +35,17 @@
                 <reportElement x="0" y="0" width="500" height="30"/>
                 <text><![CDATA[CARTÃO FISCAL]]></text>
             </staticText>
+
+            <textField>
+                <reportElement x="0" y="40" width="500" height="20"/>
+                <textFieldExpression><![CDATA[ "Loja: " + $P{NOME_LOJA} ]]>
+                </textFieldExpression>
+            </textField>
+
+            <textField>
+                <reportElement x="0" y="100" width="500" height="20"/>
+                <textFieldExpression><![CDATA[ "IE: " + $P{INSCRICAO_ESTADUAL} ]]></textFieldExpression>
+            </textField>
 
             <textField>
                 <reportElement x="0" y="40" width="500" height="20"/>

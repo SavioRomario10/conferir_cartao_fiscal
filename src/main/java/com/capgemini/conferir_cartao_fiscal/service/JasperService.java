@@ -1,6 +1,7 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
+import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -36,8 +37,17 @@ public class JasperService {
                 new HashMap<>();
 
         parametros.put(
+                "SIGLA",
+                empresa.getSigla());
+
+        parametros.put(
                 "CNPJ",
-                empresa.getCnpj());
+                CnpjUtils.formatar(
+                        empresa.getCnpj()));
+
+        parametros.put(
+                "INSCRICAO_ESTADUAL",
+                empresa.getInscricaoEstadual());
 
         parametros.put(
                 "NOME_EMPRESARIAL",
@@ -94,7 +104,7 @@ public class JasperService {
 
         String nomeArquivo =
                 "pdfs/"
-                        + empresa.getCnpj()
+                        + empresa.getSigla()
                         + ".pdf";
 
         JasperExportManager.exportReportToPdfFile(
