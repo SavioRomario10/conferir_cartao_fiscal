@@ -15,6 +15,7 @@ public class Empresa {
     private String numero;
     private Integer codigoUf;
     private Integer codigoMunicipio;
+    private String origemConsulta;
 
     public String getSigla() {
         return sigla;
@@ -94,6 +95,12 @@ public class Empresa {
     public void setCodigoMunicipio(Integer codigoMunicipio) {
         this.codigoMunicipio = codigoMunicipio;
     }
+    public String getOrigemConsulta() {
+        return origemConsulta;
+    }
+    public void setOrigemConsulta(String origemConsulta) {
+        this.origemConsulta = origemConsulta;
+    }
 
     @Override
     public String toString() {
@@ -111,6 +118,7 @@ public class Empresa {
                 ", numero='" + numero + '\'' +
                 ", codigoUf=" + codigoUf +
                 ", codigoMunicipio=" + codigoMunicipio +
+                ", origemConsulta='" + origemConsulta + '\'' +
                 '}';
     }
 }

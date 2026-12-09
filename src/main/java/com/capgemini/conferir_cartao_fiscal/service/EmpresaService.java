@@ -1,7 +1,8 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
-import com.capgemini.conferir_cartao_fiscal.model.dto.BrasilApiResponse;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
+import com.capgemini.conferir_cartao_fiscal.model.dto.BrasilApiResponse;
+import com.capgemini.conferir_cartao_fiscal.model.dto.CnpjaResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import org.springframework.stereotype.Service;
 
@@ -9,13 +10,16 @@ import org.springframework.stereotype.Service;
 public class EmpresaService {
 
     private final BrasilApiService brasilApiService;
+    private final CnpjaService cnpjaService;
     private final IbgeService ibgeService;
 
     public EmpresaService(
             BrasilApiService brasilApiService,
+            CnpjaService cnpjaService,
             IbgeService ibgeService) {
 
         this.brasilApiService = brasilApiService;
+        this.cnpjaService = cnpjaService;
         this.ibgeService = ibgeService;
     }
 
@@ -28,35 +32,15 @@ public class EmpresaService {
         Empresa empresa =
                 new Empresa();
 
-        empresa.setCnpj(response.getCnpj());
-        empresa.setNomeEmpresarial(
-                response.getNome_empresarial());
+        empresa.setCnpj(
+                response.getCnpj());
 
-        empresa.setCep(response.getCep());
-        empresa.setUf(response.getUf());
-        empresa.setMunicipio(
-                response.getMunicipio());
+        preencherDadosBrasilApi(
+                empresa,
+                response);
 
-        empresa.setBairro(
-                response.getBairro());
-
-        empresa.setLogradouro(
-                response.getLogradouro());
-
-        empresa.setNumero(
-                response.getNumero());
-
-        empresa.setComplemento(
-                response.getComplemento());
-
-        empresa.setCodigoUf(
-                ibgeService.obterCodigoUf(
-                        response.getUf()));
-
-        empresa.setCodigoMunicipio(
-                ibgeService.obterCodigoMunicipio(
-                        response.getUf(),
-                        response.getMunicipio()));
+        preencherDadosIbge(
+                empresa);
 
         return empresa;
     }
@@ -64,9 +48,62 @@ public class EmpresaService {
     public Empresa montarEmpresa(
             LojaExcel lojaExcel) {
 
-        BrasilApiResponse response =
-                brasilApiService.consultar(
-                        lojaExcel.getCnpj());
+        try {
+
+            System.out.println(
+                    "Consultando BrasilAPI: "
+                            + lojaExcel.getSigla());
+
+            BrasilApiResponse response =
+                    brasilApiService.consultar(
+                            lojaExcel.getCnpj());
+
+            Empresa empresa =
+                    criarEmpresaBase(
+                            lojaExcel);
+
+            preencherDadosBrasilApi(
+                    empresa,
+                    response);
+
+            preencherDadosIbge(
+                    empresa);
+
+            empresa.setOrigemConsulta(
+                    "BRASIL_API");
+
+            return empresa;
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "Consultando CNPJA: "
+                            + lojaExcel.getSigla());
+
+            CnpjaResponse response =
+                    cnpjaService.consultar(
+                            lojaExcel.getCnpj());
+
+            Empresa empresa =
+                    criarEmpresaBase(
+                            lojaExcel);
+
+            preencherDadosCnpja(
+                    empresa,
+                    response);
+
+            preencherDadosIbge(
+                    empresa);
+
+            empresa.setOrigemConsulta(
+                    "CNPJA");
+
+            return empresa;
+        }
+    }
+
+    private Empresa criarEmpresaBase(
+            LojaExcel lojaExcel) {
 
         Empresa empresa =
                 new Empresa();
@@ -79,6 +116,13 @@ public class EmpresaService {
 
         empresa.setInscricaoEstadual(
                 lojaExcel.getInscricaoEstadual());
+
+        return empresa;
+    }
+
+    private void preencherDadosBrasilApi(
+            Empresa empresa,
+            BrasilApiResponse response) {
 
         empresa.setNomeEmpresarial(
                 response.getNome_empresarial());
@@ -103,16 +147,50 @@ public class EmpresaService {
 
         empresa.setComplemento(
                 response.getComplemento());
+    }
+
+    private void preencherDadosCnpja(
+            Empresa empresa,
+            CnpjaResponse response) {
+
+        empresa.setCnpj(
+                response.getTaxId());
+
+        empresa.setNomeEmpresarial(
+                response.getCompany().getName());
+
+        empresa.setCep(
+                response.getAddress().getZip());
+
+        empresa.setLogradouro(
+                response.getAddress().getStreet());
+
+        empresa.setNumero(
+                response.getAddress().getNumber());
+
+        empresa.setBairro(
+                response.getAddress().getDistrict());
+
+        empresa.setMunicipio(
+                response.getAddress().getCity());
+
+        empresa.setUf(
+                response.getAddress().getState());
+
+        empresa.setComplemento(
+                response.getAddress().getDetails());
+    }
+
+    private void preencherDadosIbge(
+            Empresa empresa) {
 
         empresa.setCodigoUf(
                 ibgeService.obterCodigoUf(
-                        response.getUf()));
+                        empresa.getUf()));
 
         empresa.setCodigoMunicipio(
                 ibgeService.obterCodigoMunicipio(
-                        response.getUf(),
-                        response.getMunicipio()));
-
-        return empresa;
+                        empresa.getUf(),
+                        empresa.getMunicipio()));
     }
 }
