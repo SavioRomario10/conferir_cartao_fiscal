@@ -1,5 +1,8 @@
 package com.capgemini.conferir_cartao_fiscal.controller;
 
+import com.capgemini.conferir_cartao_fiscal.service.RelatorioProcessamentoService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import com.capgemini.conferir_cartao_fiscal.service.EmpresaService;
@@ -16,18 +19,25 @@ import java.util.List;
 @RequestMapping("/pdf")
 public class PdfController {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(
+                    PdfController.class);
+
     private final EmpresaService empresaService;
     private final ExcelService excelService;
     private final JasperService jasperService;
+    private final RelatorioProcessamentoService relatorioService;
 
     public PdfController(
             EmpresaService empresaService,
+            JasperService jasperService,
             ExcelService excelService,
-            JasperService jasperService) {
+            RelatorioProcessamentoService relatorioService) {
 
         this.empresaService = empresaService;
-        this.excelService = excelService;
         this.jasperService = jasperService;
+        this.excelService = excelService;
+        this.relatorioService = relatorioService;
     }
 
     @GetMapping("/{cnpj}")
@@ -38,8 +48,7 @@ public class PdfController {
         Empresa empresa =
                 empresaService.buscarEmpresa(cnpj);
 
-        return jasperService.gerarPdf(
-                empresa);
+        return jasperService.gerarPdf(empresa);
     }
 
     @GetMapping("/lote")
@@ -50,8 +59,11 @@ public class PdfController {
                 excelService.lerPlanilha(
                         "entrada/lojas.xlsx");
 
-        StringBuilder resultado =
-                new StringBuilder();
+        log.info(
+                "Iniciando processamento de {} lojas",
+                lojas.size());
+
+        relatorioService.iniciarProcessamento();
 
         int sucesso = 0;
         int erro = 0;
@@ -61,38 +73,53 @@ public class PdfController {
             try {
 
                 Empresa empresa =
-                        empresaService
-                                .montarEmpresa(loja);
+                        empresaService.montarEmpresa(loja);
 
-                jasperService
-                        .gerarPdf(empresa);
+                log.info(
+                        "Gerando PDF da loja {}",
+                        empresa.getSigla());
+
+                jasperService.gerarPdf(empresa);
 
                 sucesso++;
 
-                resultado.append("✅ ")
-                        .append(loja.getSigla())
-                        .append(" processada com sucesso\n");
+                relatorioService.registrarSucesso(
+                        empresa.getSigla(),
+                        empresa.getOrigemConsulta());
+
+                log.info(
+                        "PDF gerado com sucesso: {}.pdf",
+                        empresa.getSigla());
 
             } catch (Exception e) {
 
                 erro++;
 
-                resultado.append("❌ ")
-                        .append(loja.getSigla())
-                        .append(" - ")
-                        .append(e.getMessage())
-                        .append("\n");
+                relatorioService.registrarErro(
+                        loja.getSigla(),
+                        e);
+
+                log.error(
+                        "Erro ao processar loja {}",
+                        loja.getSigla(),
+                        e);
             }
         }
 
-        resultado.append("\n");
-        resultado.append("Sucesso: ")
-                .append(sucesso)
-                .append("\n");
+        relatorioService.finalizarProcessamento(
+                sucesso,
+                erro);
 
-        resultado.append("Erros: ")
-                .append(erro);
+        log.info(
+                "Processamento finalizado. Sucesso: {} Erros: {}",
+                sucesso,
+                erro);
 
-        return resultado.toString();
+        return """
+                PDFs gerados com sucesso: %d
+                PDFs com erro: %d
+                """.formatted(
+                sucesso,
+                erro);
     }
 }

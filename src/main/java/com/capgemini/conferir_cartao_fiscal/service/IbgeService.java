@@ -2,6 +2,8 @@ package com.capgemini.conferir_cartao_fiscal.service;
 
 import com.capgemini.conferir_cartao_fiscal.model.dto.MunicipioIbgeResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.UfIbgeResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -11,6 +13,10 @@ import java.util.Map;
 
 @Service
 public class IbgeService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(
+                    EmpresaService.class);
 
     private final Map<String, Integer> cacheMunicipios =
             new HashMap<>();
@@ -44,6 +50,9 @@ public class IbgeService {
                         + "|"
                         + normalizar(municipio);
 
+        log.info("Consultando IBGE para município {}", chave);
+
+
         // CACHE
         if (cacheMunicipios.containsKey(chave)) {
             return cacheMunicipios.get(chave);
@@ -60,6 +69,8 @@ public class IbgeService {
 
             if (normalizar(item.getNome())
                     .equals(normalizar(municipio))) {
+
+                log.debug("Cache hit município: {}", chave);
 
                 cacheMunicipios.put(
                         chave,
@@ -96,6 +107,8 @@ public class IbgeService {
         if (uf == null) {
             return null;
         }
+
+        log.debug("Cache hit UF: {}", chave);
 
         cacheUfs.put(
                 chave,

@@ -5,6 +5,8 @@ import com.capgemini.conferir_cartao_fiscal.model.dto.BrasilApiResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.CnpjaResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
 public class EmpresaService {
@@ -12,6 +14,10 @@ public class EmpresaService {
     private final BrasilApiService brasilApiService;
     private final CnpjaService cnpjaService;
     private final IbgeService ibgeService;
+
+    private static final Logger log =
+            LoggerFactory.getLogger(
+                    EmpresaService.class);
 
     public EmpresaService(
             BrasilApiService brasilApiService,
@@ -50,9 +56,7 @@ public class EmpresaService {
 
         try {
 
-            System.out.println(
-                    "Consultando BrasilAPI: "
-                            + lojaExcel.getSigla());
+            log.info("Consultando BrasilAPI: {}", lojaExcel.getSigla());
 
             BrasilApiResponse response =
                     brasilApiService.consultar(
@@ -76,9 +80,7 @@ public class EmpresaService {
 
         } catch (Exception e) {
 
-            System.out.println(
-                    "Consultando CNPJA: "
-                            + lojaExcel.getSigla());
+            log.warn("BrasilAPI não retornou dados para {}. Utilizando CNPJA.", lojaExcel.getSigla());
 
             CnpjaResponse response =
                     cnpjaService.consultar(

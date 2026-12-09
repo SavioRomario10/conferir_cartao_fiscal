@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -101,6 +103,9 @@ public class JasperService {
         if (!pasta.exists()) {
             pasta.mkdirs();
         }
+
+        Files.createDirectories(
+                Paths.get("pdfs"));
 
         String nomeArquivo =
                 "pdfs/"

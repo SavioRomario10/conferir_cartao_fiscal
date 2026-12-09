@@ -31,3 +31,23 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Logs da aplicação
+logs/
+*.log
+
+# PDFs gerados
+pdfs/
+*.pdf
+
+# Arquivos Excel de entrada
+entrada/
+*.xlsx
+*.xls
+
+# Arquivos temporários do Excel
+~$*.xlsx
+~$*.xls
+
+# Relatórios de processamento
+resultado_lote.txt
