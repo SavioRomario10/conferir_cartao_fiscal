@@ -5,12 +5,16 @@ import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class ProcessamentoLoteService {
+
+    @Value("${app.excel}")
+    private String arquivoExcel;
 
     private static final Logger log =
             LoggerFactory.getLogger(
@@ -36,55 +40,68 @@ public class ProcessamentoLoteService {
     public ResultadoProcessamento executar()
             throws Exception {
 
-        List<LojaExcel> lojas =
-                excelService.lerPlanilha(
-                        "entrada/lojas.xlsx");
-
-        log.info(
-                "Iniciando processamento de {} lojas",
-                lojas.size());
-
-        relatorioService.iniciarProcessamento();
-
         int sucesso = 0;
         int erro = 0;
 
-        for (LojaExcel loja : lojas) {
+        try {
+            List<LojaExcel> lojas =
+                    excelService.lerPlanilha(arquivoExcel);
 
-            try {
+            log.info(
+                    "Iniciando processamento de {} lojas",
+                    lojas.size());
 
-                Empresa empresa =
-                        empresaService.montarEmpresa(loja);
+            relatorioService.iniciarProcessamento();
 
-                log.info(
-                        "Gerando PDF da loja {}",
-                        empresa.getSigla());
+            sucesso = 0;
+            erro = 0;
 
-                jasperService.gerarPdf(empresa);
+            for (LojaExcel loja : lojas) {
 
-                sucesso++;
+                try {
 
-                relatorioService.registrarSucesso(
-                        empresa.getSigla(),
-                        empresa.getOrigemConsulta());
+                    Empresa empresa =
+                            empresaService.montarEmpresa(loja);
 
-                log.info(
-                        "PDF gerado com sucesso: {}.pdf",
-                        empresa.getSigla());
+                    log.info(
+                            "Gerando PDF da loja {}",
+                            empresa.getSigla());
 
-            } catch (Exception e) {
+                    jasperService.gerarPdf(empresa);
 
-                erro++;
+                    sucesso++;
 
-                relatorioService.registrarErro(
-                        loja.getSigla(),
-                        e);
+                    relatorioService.registrarSucesso(
+                            empresa.getSigla(),
+                            empresa.getOrigemConsulta());
 
-                log.error(
-                        "Erro ao processar loja {}",
-                        loja.getSigla(),
-                        e);
+                    log.info(
+                            "PDF gerado com sucesso: {}.pdf",
+                            empresa.getSigla());
+
+                } catch (Exception e) {
+
+                    erro++;
+
+                    relatorioService.registrarErro(
+                            loja.getSigla(),
+                            e);
+
+                    log.error(
+                            "Erro ao processar loja {}",
+                            loja.getSigla(),
+                            e);
+                }
             }
+        } catch (Exception e) {
+
+            log.error(
+                    "Erro ao ler planilha de entrada",
+                    e);
+
+            throw new RuntimeException(
+                    "Não foi possível localizar ou ler o arquivo entrada/lojas.xlsx",
+                    e);
         }
 
         relatorioService.finalizarProcessamento(

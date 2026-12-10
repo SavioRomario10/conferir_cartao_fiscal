@@ -1,5 +1,6 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -11,6 +12,9 @@ import java.time.LocalDateTime;
 @Service
 public class RelatorioProcessamentoService {
 
+    @Value("${app.logs}")
+    private String arquivoLogs;
+
     private static final String ARQUIVO =
             "logs/resultado_lote.txt";
 
@@ -18,7 +22,7 @@ public class RelatorioProcessamentoService {
             throws IOException {
 
         Files.createDirectories(
-                Path.of("logs"));
+                Path.of(arquivoLogs));
 
         Files.writeString(
                 Path.of(ARQUIVO),

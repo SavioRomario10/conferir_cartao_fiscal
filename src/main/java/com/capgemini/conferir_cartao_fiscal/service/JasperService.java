@@ -8,6 +8,7 @@ import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
@@ -20,11 +21,16 @@ import java.util.Map;
 @Service
 public class JasperService {
 
+    @Value("${app.pdfs}")
+    private String arquivoPdf;
+
+    @Value("${app.report}")
+    private String pathReports;
+
     public String gerarPdf(Empresa empresa) throws Exception {
 
         InputStream reportStream =
-                getClass().getResourceAsStream(
-                        "/reports/empresa.jrxml");
+                getClass().getResourceAsStream(pathReports);
 
         if (reportStream == null) {
             throw new RuntimeException(
@@ -98,17 +104,24 @@ public class JasperService {
                         new JREmptyDataSource()
                 );
 
-        File pasta = new File("pdfs");
+        File pasta = new File(arquivoPdf);
 
         if (!pasta.exists()) {
             pasta.mkdirs();
         }
 
         Files.createDirectories(
-                Paths.get("pdfs"));
+                Paths.get(arquivoPdf));
+
+        if (empresa.getSigla() == null
+                || empresa.getSigla().isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Sigla da loja não informada.");
+        }
 
         String nomeArquivo =
-                "pdfs/"
+                arquivoPdf + "/"
                         + empresa.getSigla()
                         .replace("/", "-")
                         .replace("\\", "-")

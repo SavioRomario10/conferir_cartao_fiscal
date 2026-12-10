@@ -9,6 +9,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.FileInputStream;
@@ -20,6 +21,9 @@ import java.util.Set;
 public class ExcelService {
 
     private final Validator validator;
+
+    @Value("${app.excel}")
+    private String arquivoExcel;
 
     public ExcelService(Validator validator) {
         this.validator = validator;
@@ -116,7 +120,6 @@ public class ExcelService {
     public List<LojaExcel> listarLojas()
             throws Exception {
 
-        return lerPlanilha(
-                "entrada/lojas.xlsx");
+        return lerPlanilha(arquivoExcel);
     }
 }

@@ -1,3 +1,11 @@
 spring:
   application:
     name: conferir_cartao_fiscal
+  main:
+    web-application-type: none
+
+app:
+  excel: entrada/lojas.xlsx
+  pdfs: pdfs
+  logs: logs
+  report: reports/empresa.jrxml

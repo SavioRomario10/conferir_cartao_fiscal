@@ -1,0 +1,284 @@
+# Conferir Cartão Fiscal
+
+Sistema desenvolvido em Java com Spring Boot para automatizar a geração de Cartões Fiscais de lojas a partir de uma planilha Excel.
+
+O processo consulta informações cadastrais por CNPJ, complementa dados junto ao IBGE, gera PDFs individuais utilizando JasperReports e produz logs e relatórios de processamento para auditoria.
+
+## Repositório
+
+GitHub:
+
+https://github.com/SavioRomario10/conferir_cartao_fiscal
+
+---
+
+## Funcionalidades
+
+- Leitura automática de planilha Excel.
+- Consulta de dados cadastrais via BrasilAPI.
+- Fallback automático para CNPJA quando a BrasilAPI não retorna informações.
+- Consulta de códigos IBGE de UF e Município.
+- Cache de consultas IBGE para otimização do processamento.
+- Geração automática de Cartões Fiscais em PDF.
+- Processamento em lote.
+- Registro de logs utilizando SLF4J e Logback.
+- Geração de relatório de processamento.
+- Execução automática via JAR.
+- Preparado para distribuição em formato EXE.
+
+---
+
+## Fluxo da Aplicação
+
+```text
+Excel
+  ↓
+Leitura das lojas
+  ↓
+Consulta BrasilAPI
+  ↓
+Fallback CNPJA (quando necessário)
+  ↓
+Consulta IBGE
+  ↓
+Montagem da Empresa
+  ↓
+JasperReports
+  ↓
+Geração dos PDFs
+  ↓
+Relatório e Logs
+```
+
+---
+
+## Estrutura de Diretórios
+
+```text
+conferir_cartao_fiscal
+
+├── entrada
+│   └── lojas.xlsx
+
+├── reports
+│   └── empresa.jrxml
+
+├── pdfs
+│   └── *.pdf
+
+├── logs
+│   ├── processamento.log
+│   └── resultado_lote.txt
+```
+
+---
+
+## Arquivo de Entrada
+
+A aplicação espera uma planilha localizada em:
+
+```text
+entrada/lojas.xlsx
+```
+
+Estrutura esperada:
+
+| SIGLA | CNPJ | INSCRICAO_ESTADUAL |
+|--------|--------|--------|
+| LPS | 42591651275169 | 123456 |
+| GAT | 42591651276130 | 654321 |
+| FCP | 42591651275835 | 999999 |
+
+---
+
+## Arquivo JRXML
+
+O layout do cartão fiscal é carregado externamente:
+
+```text
+reports/empresa.jrxml
+```
+
+Isso permite alterar o layout do PDF sem recompilar a aplicação.
+
+Após modificar o arquivo:
+
+```text
+empresa.jrxml
+```
+
+basta executar novamente o JAR ou EXE.
+
+---
+
+## Arquivos Gerados
+
+### PDFs
+
+Gerados em:
+
+```text
+pdfs/
+```
+
+Exemplo:
+
+```text
+pdfs/
+├── LPS.pdf
+├── GAT.pdf
+└── FCP.pdf
+```
+
+Cada PDF contém:
+
+- Sigla
+- Razão Social
+- CNPJ
+- Inscrição Estadual
+- CEP
+- Logradouro
+- Número
+- Complemento
+- Bairro
+- Município
+- UF
+- Código UF IBGE
+- Código Município IBGE
+
+---
+
+### Logs
+
+Gerados em:
+
+```text
+logs/processamento.log
+```
+
+Exemplo:
+
+```text
+2026-12-09 14:12:45 INFO [ProcessamentoLoteService]
+- Iniciando processamento de 3 lojas
+
+2026-12-09 14:13:36 INFO [ProcessamentoLoteService]
+- Processamento finalizado. Sucesso: 3 Erros: 0
+```
+
+---
+
+### Relatório de Processamento
+
+Gerado em:
+
+```text
+logs/resultado_lote.txt
+```
+
+Exemplo:
+
+```text
+========================================
+PROCESSAMENTO INICIADO
+2026-12-09T14:12:45
+========================================
+
+GAT - OK - CNPJA
+
+LPS - OK - BRASIL_API
+
+FCP - OK - CNPJA
+
+========================================
+SUCESSOS: 3
+ERROS: 0
+========================================
+```
+
+---
+
+## Tecnologias Utilizadas
+
+- Java 17+
+- Spring Boot
+- Maven
+- JasperReports
+- Apache POI
+- SLF4J
+- Logback
+- BrasilAPI
+- CNPJA
+- API IBGE
+
+---
+
+## Compilação
+
+Gerar o JAR:
+
+```bash
+./mvnw clean package
+```
+
+ou no Windows:
+
+```powershell
+mvn clean package
+```
+
+Arquivo gerado:
+
+```text
+target/conferir_cartao_fiscal-0.0.1-SNAPSHOT.jar
+```
+
+---
+
+## Execução
+
+Executar:
+
+```bash
+java -jar target/conferir_cartao_fiscal-0.0.1-SNAPSHOT.jar
+```
+
+O sistema irá:
+
+1. Ler o arquivo Excel.
+2. Consultar os CNPJs.
+3. Obter os códigos IBGE.
+4. Gerar os PDFs.
+5. Gerar logs.
+6. Gerar o relatório de processamento.
+
+---
+
+## Tratamento de Falhas
+
+Durante o processamento:
+
+- Uma falha em uma loja não interrompe o lote.
+- Os erros são registrados no relatório e no log.
+- A execução continua para as demais lojas.
+
+Exemplo:
+
+```text
+Loja A -> OK
+Loja B -> ERRO
+Loja C -> OK
+```
+
+---
+
+## Melhorias Futuras
+
+- Interface gráfica desktop.
+- Geração de executável Windows (EXE).
+- Seleção dinâmica da planilha.
+- Relatórios detalhados em Excel.
+- Dashboard de acompanhamento.
+- Configurações externas para APIs e diretórios.
+- Empacotamento para distribuição corporativa.
+```
