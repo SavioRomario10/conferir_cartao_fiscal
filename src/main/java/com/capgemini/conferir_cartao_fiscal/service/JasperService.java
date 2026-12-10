@@ -29,17 +29,19 @@ public class JasperService {
 
     public String gerarPdf(Empresa empresa) throws Exception {
 
-        InputStream reportStream =
-                getClass().getResourceAsStream(pathReports);
+        File arquivoRelatorio =
+                new File(pathReports);
 
-        if (reportStream == null) {
+        if (!arquivoRelatorio.exists()) {
+
             throw new RuntimeException(
-                    "Arquivo empresa.jrxml não encontrado em resources/reports");
+                    "Relatório não encontrado: "
+                            + arquivoRelatorio.getAbsolutePath());
         }
 
         JasperReport report =
-                JasperCompileManager
-                        .compileReport(reportStream);
+                JasperCompileManager.compileReport(
+                        arquivoRelatorio.getAbsolutePath());
 
         Map<String, Object> parametros =
                 new HashMap<>();

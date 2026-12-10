@@ -1,0 +1,129 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="empresa" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="17e9c473-18d1-477a-aafc-fea774912b0f">
+	<dataset name="Empty Dataset1" uuid="ab243313-c6a7-4af2-af31-1274eea107ee"/>
+	<parameter name="NOME_LOJA" class="java.lang.String"/>
+	<parameter name="INSCRICAO_ESTADUAL" class="java.lang.String"/>
+	<parameter name="CNPJ" class="java.lang.String"/>
+	<parameter name="NOME_EMPRESARIAL" class="java.lang.String"/>
+	<parameter name="CEP" class="java.lang.String"/>
+	<parameter name="BAIRRO" class="java.lang.String"/>
+	<parameter name="LOGRADOURO" class="java.lang.String"/>
+	<parameter name="NUMERO" class="java.lang.String"/>
+	<parameter name="COMPLEMENTO" class="java.lang.String"/>
+	<parameter name="UF" class="java.lang.String"/>
+	<parameter name="MUNICIPIO" class="java.lang.String"/>
+	<parameter name="CODIGO_UF" class="java.lang.Integer"/>
+	<parameter name="CODIGO_MUNICIPIO" class="java.lang.Integer"/>
+	<title height="110">
+		<element kind="staticText" uuid="cfac2c95-c301-4be4-a432-d74923c44133" x="0" y="0" width="374" height="70" fontSize="24.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[VALIDADOR CUPOM FISCAL]]></text>
+		</element>
+		<element kind="image" uuid="54fa6241-7f41-425a-a8bd-83c85830b921" x="374" y="0" width="180" height="70">
+			<expression><![CDATA["https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTq7jfRnorl1vCDgGWkZFKIdpFLgYhVT9qxhgyk_9KVyiphclafgGTOiDw&s=10"]]></expression>
+		</element>
+		<element kind="staticText" uuid="e656c8b0-9d03-4320-bd4c-415ea02230e8" x="-1" y="80" width="100" height="30" fontSize="16.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Sigla da loja:]]></text>
+		</element>
+		<element kind="textField" uuid="15703b5a-51c0-4052-8065-9112ec7685e8" x="99" y="80" width="456" height="30" fontSize="16.0" vTextAlign="Middle">
+			<expression><![CDATA[$P{NOME_LOJA}]]></expression>
+		</element>
+	</title>
+	<detail>
+		<band height="271">
+			<element kind="textField" uuid="f8a996c2-29ab-488b-a14b-06134c8e2492" x="100" y="29" width="455" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[$P{NOME_EMPRESARIAL}]]></expression>
+			</element>
+			<element kind="textField" uuid="d99a2ad4-dde0-4d9b-a88a-6e32dd29379a" x="50" y="59" width="160" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[$P{CNPJ}]]></expression>
+			</element>
+			<element kind="textField" uuid="594a9214-ba61-4b05-a352-9f47b1f2d48d" x="260" y="60" width="190" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[ $P{INSCRICAO_ESTADUAL}]]></expression>
+			</element>
+			<element kind="textField" uuid="6107ee01-69a9-44af-94b8-9dd6413b5af2" x="350" y="150" width="205" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[ $P{CEP}]]></expression>
+			</element>
+			<element kind="textField" uuid="7e10bc7b-bf27-44ac-8e0a-c3de0f7a1fb3" x="90" y="120" width="465" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[ $P{LOGRADOURO}]]></expression>
+			</element>
+			<element kind="textField" uuid="6a2ec55c-5ad0-4b4e-8f49-0ac6c47169b4" x="60" y="150" width="90" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[ $P{NUMERO}]]></expression>
+			</element>
+			<element kind="textField" uuid="c02f0512-182e-4a95-9e2d-3529bae13849" x="400" y="180" width="155" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[$P{COMPLEMENTO}]]></expression>
+			</element>
+			<element kind="textField" uuid="f2f4a19b-d4ea-4373-937f-eaf0cb2cb204" x="60" y="180" width="150" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[ $P{BAIRRO}]]></expression>
+			</element>
+			<element kind="textField" uuid="1168770b-c680-480d-9b35-6b10925468d1" x="340" y="210" width="65" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[$P{UF}]]></expression>
+			</element>
+			<element kind="textField" uuid="47e34eaa-6960-42f1-93cc-1b563f0c7438" x="80" y="210" width="130" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[ $P{MUNICIPIO}]]></expression>
+			</element>
+			<element kind="textField" uuid="f2dc4263-216a-48db-b8ab-8a25edb36d63" x="130" y="240" width="170" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[$P{CODIGO_MUNICIPIO}]]></expression>
+			</element>
+			<element kind="textField" uuid="12150e88-a815-452b-913d-5abb4462fc48" x="380" y="240" width="175" height="30" fontSize="14.0" vTextAlign="Middle">
+				<expression><![CDATA[$P{CODIGO_UF}]]></expression>
+			</element>
+			<element kind="staticText" uuid="d33de535-0527-41b3-bafe-70411a4dd0b6" x="0" y="29" width="100" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Razão Social:]]></text>
+			</element>
+			<element kind="staticText" uuid="4cf568fd-bfa7-449f-8a2b-7f4d8f0393d8" x="0" y="59" width="50" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[CNPJ:]]></text>
+			</element>
+			<element kind="staticText" uuid="14e99788-3fe0-4ddc-82fe-f3bb57057db0" x="210" y="60" width="50" height="30" fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[IE:]]></text>
+			</element>
+			<element kind="rectangle" uuid="2d7fc868-bebc-47b0-afce-cd1a65292e44" x="0" y="10" width="555" height="1" backcolor="#367DD9">
+				<pen lineColor="rgba(255, 255, 255, 0.0)"/>
+			</element>
+			<element kind="rectangle" uuid="e68723e9-077b-47ee-9931-2f1bc8a5d071" x="0" y="106" width="555" height="1" backcolor="#367DD9">
+				<pen lineColor="rgba(255, 255, 255, 0.0)"/>
+			</element>
+			<element kind="staticText" uuid="6f0b7ebd-fb24-4ab3-b73d-7deba82eceee" x="0" y="120" width="90" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Logradouro:]]></text>
+			</element>
+			<element kind="staticText" uuid="d1d458b9-cdd4-4e66-8e75-b3948d298d90" x="0" y="150" width="60" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Numero:]]></text>
+			</element>
+			<element kind="staticText" uuid="9d842194-822e-496a-87d7-4fcec213a22d" x="300" y="150" width="50" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[CEP:]]></text>
+			</element>
+			<element kind="staticText" uuid="5f10e474-f01a-4deb-8cbc-11948dc612ce" x="0" y="180" width="60" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Bairro:]]></text>
+			</element>
+			<element kind="staticText" uuid="018c08c0-b96d-4ca2-9fab-e1eda164f2f4" x="300" y="180" width="100" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Complemento:]]></text>
+			</element>
+			<element kind="staticText" uuid="baa5b017-d509-4993-a98b-1c109f9f78d1" x="0" y="210" width="80" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Municipio:]]></text>
+			</element>
+			<element kind="staticText" uuid="4a1bcf74-21d6-4860-b743-9be43870bc7f" x="300" y="210" width="40" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[UF:]]></text>
+			</element>
+			<element kind="staticText" uuid="84b34f70-0a89-42f1-abd1-c4fe63ace807" x="0" y="240" width="130" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Código municipio:]]></text>
+			</element>
+			<element kind="staticText" uuid="750faba2-ae18-450a-b3d3-f7ef2bc2aa9d" x="300" y="240" width="80" height="30" fontSize="14.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[Código UF:]]></text>
+			</element>
+		</band>
+	</detail>
+	<columnFooter height="72">
+		<element kind="staticText" uuid="457fce47-31eb-464a-8d8b-1eaf5176f348" x="0" y="20" width="555" height="48" fontSize="10.0" hTextAlign="Justified">
+			<text><![CDATA[**Aviso:** Este documento foi gerado automaticamente para fins de consulta e apoio operacional. As informações apresentadas possuem caráter exclusivamente informativo e não substituem comprovantes, consultas ou documentos oficiais emitidos pela SEFAZ, Receita Federal ou demais órgãos competentes.]]></text>
+		</element>
+	</columnFooter>
+	<pageFooter height="31">
+		<element kind="textField" uuid="2e711794-1b81-4821-b806-5cd599db3f09" x="520" y="0" width="35" height="30" vTextAlign="Middle">
+			<expression><![CDATA[$V{PAGE_NUMBER}]]></expression>
+		</element>
+		<element kind="textField" uuid="a77cb6c0-3050-46a6-abf4-a3eedac5eb17" x="-1" y="0" width="100" height="30" pattern="MMMMM dd, yyyy">
+			<expression><![CDATA[new java.text.SimpleDateFormat("d MMMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date())]]></expression>
+		</element>
+		<element kind="staticText" uuid="f1b86ea0-accf-432b-9868-ba9825e5f513" x="450" y="0" width="70" height="30" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Pagina]]></text>
+		</element>
+	</pageFooter>
+</jasperReport>

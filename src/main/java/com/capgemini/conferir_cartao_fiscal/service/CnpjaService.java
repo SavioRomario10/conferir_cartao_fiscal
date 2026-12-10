@@ -13,18 +13,12 @@ import java.io.InputStreamReader;
 @Service
 public class CnpjaService {
 
-    private final LojaExcel lojaExcel;
-
     private static final Logger log =
             LoggerFactory.getLogger(
                     ProcessamentoLoteService.class);
 
     private final ObjectMapper objectMapper =
             new ObjectMapper();
-
-    public CnpjaService(LojaExcel lojaExcel) {
-        this.lojaExcel = lojaExcel;
-    }
 
     public CnpjaResponse consultar(
             String cnpj) {
@@ -68,14 +62,10 @@ public class CnpjaService {
         }catch (Exception e) {
 
             log.error(
-                    "Nenhuma fonte retornou dados para o CNPJ {}",
-                    lojaExcel.getCnpj(),
-                    e);
+                    "Erro ao consultar a CNPJA para o CNPJ {}", cnpj, e);
 
             throw new RuntimeException(
-                    "Não foi possível consultar o CNPJ "
-                            + lojaExcel.getCnpj(),
-                    e);
+                    "Não foi possível consultar o CNPJ " + cnpj, e);
         }
     }
 }

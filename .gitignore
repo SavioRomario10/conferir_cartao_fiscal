@@ -51,7 +51,3 @@ entrada/
 
 # Relatórios de processamento
 resultado_lote.txt
-
-#arquivos Jasper
-reports/
-*.jrxml
