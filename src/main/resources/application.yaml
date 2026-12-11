@@ -8,4 +8,4 @@ app:
   excel: entrada/lojas.xlsx
   pdfs: pdfs
   logs: logs
-  report: reports/empresa.jrxml
+  report: reports/empresa.jasper

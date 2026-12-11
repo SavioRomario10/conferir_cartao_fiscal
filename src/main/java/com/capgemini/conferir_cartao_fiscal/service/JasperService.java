@@ -3,7 +3,7 @@ package com.capgemini.conferir_cartao_fiscal.service;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
 import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 import net.sf.jasperreports.engine.JREmptyDataSource;
-import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.util.JRLoader;
 import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -40,8 +39,8 @@ public class JasperService {
         }
 
         JasperReport report =
-                JasperCompileManager.compileReport(
-                        arquivoRelatorio.getAbsolutePath());
+                (JasperReport) JRLoader.loadObject(
+                        arquivoRelatorio);
 
         Map<String, Object> parametros =
                 new HashMap<>();
