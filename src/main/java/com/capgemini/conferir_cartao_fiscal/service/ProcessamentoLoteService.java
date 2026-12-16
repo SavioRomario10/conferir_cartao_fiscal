@@ -37,7 +37,11 @@ public class ProcessamentoLoteService {
         this.relatorioService = relatorioService;
     }
 
-    public ResultadoProcessamento executar()
+    public ResultadoProcessamento executar() throws Exception {
+        return processarLote(arquivoExcel);
+    }
+
+    private ResultadoProcessamento processarLote(String caminhoExcel)
             throws Exception {
 
         int sucesso = 0;
@@ -45,7 +49,7 @@ public class ProcessamentoLoteService {
 
         try {
             List<LojaExcel> lojas =
-                    excelService.lerPlanilha(arquivoExcel);
+                    excelService.lerPlanilha(caminhoExcel);
 
             log.info(
                     "Iniciando processamento de {} lojas",
@@ -117,4 +121,11 @@ public class ProcessamentoLoteService {
                 erro,
                 sucesso);
     }
+
+    public ResultadoProcessamento executar(String caminhoExcel)
+            throws Exception {
+
+        return processarLote(caminhoExcel);
+    }
+
 }
