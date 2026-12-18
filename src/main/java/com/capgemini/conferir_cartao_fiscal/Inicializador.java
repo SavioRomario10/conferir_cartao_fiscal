@@ -1,10 +1,12 @@
 package com.capgemini.conferir_cartao_fiscal;
 
+import com.capgemini.conferir_cartao_fiscal.exception.PlanilhaInvalidaException;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.service.ProcessamentoLoteService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
@@ -16,38 +18,83 @@ public class Inicializador implements CommandLineRunner {
 
     private final ProcessamentoLoteService processamentoLoteService;
 
+    @Value("${app.excel}")
+    private String excelPadrao;
+
+    @Value("${app.pdfs}")
+    private String pastaPdfPadrao;
+
+    private int codigoSaida = 0;
+
     public Inicializador(
             ProcessamentoLoteService processamentoLoteService) {
 
         this.processamentoLoteService = processamentoLoteService;
     }
 
+    public int getCodigoSaida() {
+        return codigoSaida;
+    }
+
     @Override
     public void run(String... args) {
 
+        codigoSaida = 0;
+
         boolean modoAutomatico = false;
-        String caminhoExcel = null;
+
+        String caminhoExcel = excelPadrao;
+        String pastaDestino = pastaPdfPadrao;
 
         for (int i = 0; i < args.length; i++) {
 
-            if ("--auto".equalsIgnoreCase(args[i])) {
+            String argumento = args[i];
+
+            if ("--auto".equalsIgnoreCase(argumento)) {
                 modoAutomatico = true;
+                continue;
             }
 
-            if ("--excel".equalsIgnoreCase(args[i])) {
+            if ("--excel".equalsIgnoreCase(argumento)) {
 
-                if (i + 1 >= args.length) {
+                if (i + 1 >= args.length
+                        || args[i + 1].isBlank()
+                        || args[i + 1].startsWith("--")) {
+
                     log.error("Caminho do Excel não informado.");
+                    codigoSaida = 2;
                     return;
                 }
 
                 caminhoExcel = args[++i];
+                continue;
             }
+
+            if ("--saida".equalsIgnoreCase(argumento)) {
+
+                if (i + 1 >= args.length
+                        || args[i + 1].isBlank()
+                        || args[i + 1].startsWith("--")) {
+
+                    log.error("Pasta de saída não informada.");
+                    codigoSaida = 3;
+                    return;
+                }
+
+                pastaDestino = args[++i];
+                continue;
+            }
+
+            log.error("Argumento não reconhecido: {}", argumento);
+            codigoSaida = 3;
+            return;
         }
 
         if (!modoAutomatico) {
+
             log.info("Modo manual selecionado.");
             log.info("Interface gráfica será implementada.");
+
             return;
         }
 
@@ -55,28 +102,47 @@ public class Inicializador implements CommandLineRunner {
 
             log.info("Iniciando processamento automático.");
 
-            ResultadoProcessamento resultado;
+            log.info("Excel: {}", caminhoExcel);
+            log.info("Destino dos PDFs: {}", pastaDestino);
 
-            if (caminhoExcel != null) {
+            ResultadoProcessamento resultado =
+                    processamentoLoteService.executar(
+                            caminhoExcel,
+                            pastaDestino);
 
-                resultado = processamentoLoteService
-                        .executar(caminhoExcel);
+            if (resultado.getErros() > 0) {
+
+                codigoSaida = 1;
+
+                log.warn(
+                        "Processamento concluído com falhas. "
+                                + "Sucessos: {} Erros: {}",
+                        resultado.getSucessos(),
+                        resultado.getErros());
 
             } else {
 
-                resultado = processamentoLoteService
-                        .executar();
+                codigoSaida = 0;
+
+                log.info(
+                        "Processamento concluído com sucesso. Total: {}",
+                        resultado.getSucessos());
             }
 
-            log.info(
-                    "Processamento concluído. Sucessos: {} | Erros: {}",
-                    resultado.getSucessos(),
-                    resultado.getErros());
+        } catch (PlanilhaInvalidaException e) {
+
+            codigoSaida = 2;
+
+            log.error(
+                    "Falha na leitura ou validação da planilha.",
+                    e);
 
         } catch (Exception e) {
 
+            codigoSaida = 3;
+
             log.error(
-                    "Falha crítica no processamento automático.",
+                    "Falha crítica durante o processamento.",
                     e);
         }
     }

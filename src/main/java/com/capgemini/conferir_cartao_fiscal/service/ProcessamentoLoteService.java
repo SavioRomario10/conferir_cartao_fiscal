@@ -1,24 +1,30 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
+import com.capgemini.conferir_cartao_fiscal.exception.PlanilhaInvalidaException;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 @Service
 public class ProcessamentoLoteService {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(ProcessamentoLoteService.class);
+
     @Value("${app.excel}")
     private String arquivoExcel;
 
-    private static final Logger log =
-            LoggerFactory.getLogger(
-                    ProcessamentoLoteService.class);
+    @Value("${app.pdfs}")
+    private String pastaPdfPadrao;
 
     private final EmpresaService empresaService;
     private final ExcelService excelService;
@@ -38,74 +44,118 @@ public class ProcessamentoLoteService {
     }
 
     public ResultadoProcessamento executar() throws Exception {
-        return processarLote(arquivoExcel);
+        return processarLote(arquivoExcel, pastaPdfPadrao);
     }
 
-    private ResultadoProcessamento processarLote(String caminhoExcel)
+    public ResultadoProcessamento executar(String caminhoExcel)
             throws Exception {
+
+        return processarLote(caminhoExcel, pastaPdfPadrao);
+    }
+
+    public ResultadoProcessamento executar(
+            String caminhoExcel,
+            String pastaDestino) throws Exception {
+
+        return processarLote(caminhoExcel, pastaDestino);
+    }
+
+    private ResultadoProcessamento processarLote(
+            String caminhoExcel,
+            String pastaDestino) throws Exception {
+
+        List<LojaExcel> lojas;
+
+        try {
+
+            lojas = excelService.lerPlanilha(caminhoExcel);
+
+            if (lojas == null || lojas.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "A planilha não possui lojas para processamento.");
+            }
+
+        } catch (Exception e) {
+
+            log.error(
+                    "Erro ao ler a planilha: {}",
+                    caminhoExcel,
+                    e);
+
+            throw new PlanilhaInvalidaException(
+                    "Não foi possível ler ou validar a planilha: "
+                            + caminhoExcel,
+                    e);
+        }
+
+        // Valida o destino antes de iniciar o processamento.
+        if (pastaDestino == null || pastaDestino.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Pasta de saída não informada.");
+        }
+
+        Path diretorioSaida = Path.of(pastaDestino);
+        Files.createDirectories(diretorioSaida);
+
+        if (!Files.isDirectory(diretorioSaida)
+                || !Files.isWritable(diretorioSaida)) {
+            throw new IllegalStateException(
+                    "Pasta de saída indisponível: "
+                            + diretorioSaida.toAbsolutePath());
+        }
 
         int sucesso = 0;
         int erro = 0;
 
-        try {
-            List<LojaExcel> lojas =
-                    excelService.lerPlanilha(caminhoExcel);
+        log.info(
+                "Iniciando processamento de {} lojas",
+                lojas.size());
 
-            log.info(
-                    "Iniciando processamento de {} lojas",
-                    lojas.size());
+        log.info(
+                "Pasta de saída dos PDFs: {}",
+                diretorioSaida.toAbsolutePath());
 
-            relatorioService.iniciarProcessamento();
+        relatorioService.iniciarProcessamento();
 
-            sucesso = 0;
-            erro = 0;
+        for (LojaExcel loja : lojas) {
 
-            for (LojaExcel loja : lojas) {
+            try {
 
-                try {
+                Empresa empresa =
+                        empresaService.montarEmpresa(loja);
 
-                    Empresa empresa =
-                            empresaService.montarEmpresa(loja);
+                log.info(
+                        "Gerando PDF da loja {}",
+                        empresa.getSigla());
 
-                    log.info(
-                            "Gerando PDF da loja {}",
-                            empresa.getSigla());
+                String arquivoGerado =
+                        jasperService.gerarPdf(
+                                empresa,
+                                pastaDestino);
 
-                    jasperService.gerarPdf(empresa);
+                sucesso++;
 
-                    sucesso++;
+                relatorioService.registrarSucesso(
+                        empresa.getSigla(),
+                        empresa.getOrigemConsulta());
 
-                    relatorioService.registrarSucesso(
-                            empresa.getSigla(),
-                            empresa.getOrigemConsulta());
+                log.info(
+                        "PDF gerado com sucesso: {}",
+                        arquivoGerado);
 
-                    log.info(
-                            "PDF gerado com sucesso: {}.pdf",
-                            empresa.getSigla());
+            } catch (Exception e) {
 
-                } catch (Exception e) {
+                erro++;
 
-                    erro++;
+                log.error(
+                        "Erro ao processar loja {}",
+                        loja.getSigla(),
+                        e);
 
-                    relatorioService.registrarErro(
-                            loja.getSigla(),
-                            e);
-
-                    log.error(
-                            "Erro ao processar loja {}",
-                            loja.getSigla(),
-                            e);
-                }
+                relatorioService.registrarErro(
+                        loja.getSigla(),
+                        e);
             }
-        } catch (Exception e) {
-
-            log.error(
-                    "Erro ao ler planilha de entrada",
-                    e);
-
-            throw new RuntimeException(
-                    "Não foi possível localizar ou ler o arquivo entrada/lojas.xlsx",
-                    e);
         }
 
         relatorioService.finalizarProcessamento(
@@ -117,15 +167,6 @@ public class ProcessamentoLoteService {
                 sucesso,
                 erro);
 
-        return new ResultadoProcessamento(
-                erro,
-                sucesso);
+        return new ResultadoProcessamento(erro, sucesso);
     }
-
-    public ResultadoProcessamento executar(String caminhoExcel)
-            throws Exception {
-
-        return processarLote(caminhoExcel);
-    }
-
 }
