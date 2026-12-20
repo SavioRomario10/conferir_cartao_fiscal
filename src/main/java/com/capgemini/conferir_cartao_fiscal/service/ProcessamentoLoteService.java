@@ -30,39 +30,50 @@ public class ProcessamentoLoteService {
     private final ExcelService excelService;
     private final JasperService jasperService;
     private final RelatorioProcessamentoService relatorioService;
+    private final JsonCartaoFiscalService jsonCartaoFiscalService;
 
     public ProcessamentoLoteService(
             EmpresaService empresaService,
             ExcelService excelService,
             JasperService jasperService,
-            RelatorioProcessamentoService relatorioService) {
+            RelatorioProcessamentoService relatorioService,
+            JsonCartaoFiscalService jsonCartaoFiscalService) {
 
         this.empresaService = empresaService;
         this.excelService = excelService;
         this.jasperService = jasperService;
         this.relatorioService = relatorioService;
+        this.jsonCartaoFiscalService = jsonCartaoFiscalService;
     }
 
     public ResultadoProcessamento executar() throws Exception {
-        return processarLote(arquivoExcel, pastaPdfPadrao);
+        return processarLote(arquivoExcel, pastaPdfPadrao, false);
     }
 
     public ResultadoProcessamento executar(String caminhoExcel)
             throws Exception {
 
-        return processarLote(caminhoExcel, pastaPdfPadrao);
+        return processarLote(caminhoExcel, pastaPdfPadrao, false);
     }
-
     public ResultadoProcessamento executar(
             String caminhoExcel,
             String pastaDestino) throws Exception {
 
-        return processarLote(caminhoExcel, pastaDestino);
+        return processarLote(caminhoExcel, pastaDestino, false);
+    }
+
+    public ResultadoProcessamento executar(
+            String caminhoExcel,
+            String pastaDestino,
+            boolean gerarJson) throws Exception {
+
+        return processarLote(caminhoExcel, pastaDestino, gerarJson);
     }
 
     private ResultadoProcessamento processarLote(
             String caminhoExcel,
-            String pastaDestino) throws Exception {
+            String pastaDestino,
+            boolean gerarJson) throws Exception {
 
         List<LojaExcel> lojas;
 
@@ -132,6 +143,19 @@ public class ProcessamentoLoteService {
                         jasperService.gerarPdf(
                                 empresa,
                                 pastaDestino);
+
+                if (gerarJson) {
+
+                    String arquivoTxt =
+                            jsonCartaoFiscalService.gerarTxt(
+                                    empresa,
+                                    pastaDestino);
+
+                    log.info(
+                            "JSON da loja {} gerado: {}",
+                            empresa.getSigla(),
+                            arquivoTxt);
+                }
 
                 sucesso++;
 

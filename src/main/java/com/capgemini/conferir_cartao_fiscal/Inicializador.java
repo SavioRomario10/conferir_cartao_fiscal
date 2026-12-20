@@ -40,6 +40,7 @@ public class Inicializador implements CommandLineRunner {
     public void run(String... args) {
 
         codigoSaida = 0;
+        boolean gerarJson = false;
 
         boolean modoAutomatico = false;
 
@@ -67,6 +68,11 @@ public class Inicializador implements CommandLineRunner {
                 }
 
                 caminhoExcel = args[++i];
+                continue;
+            }
+
+            if ("--json".equalsIgnoreCase(argumento)) {
+                gerarJson = true;
                 continue;
             }
 
@@ -108,7 +114,8 @@ public class Inicializador implements CommandLineRunner {
             ResultadoProcessamento resultado =
                     processamentoLoteService.executar(
                             caminhoExcel,
-                            pastaDestino);
+                            pastaDestino,
+                            gerarJson);
 
             if (resultado.getErros() > 0) {
 
