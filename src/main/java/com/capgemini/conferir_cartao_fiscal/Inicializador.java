@@ -71,11 +71,6 @@ public class Inicializador implements CommandLineRunner {
                 continue;
             }
 
-            if ("--json".equalsIgnoreCase(argumento)) {
-                gerarJson = true;
-                continue;
-            }
-
             if ("--saida".equalsIgnoreCase(argumento)) {
 
                 if (i + 1 >= args.length
@@ -115,7 +110,7 @@ public class Inicializador implements CommandLineRunner {
                     processamentoLoteService.executar(
                             caminhoExcel,
                             pastaDestino,
-                            gerarJson);
+                            true);
 
             if (resultado.getErros() > 0) {
 

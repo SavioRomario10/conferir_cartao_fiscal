@@ -99,7 +99,6 @@ public class ProcessamentoLoteService {
                     e);
         }
 
-        // Valida o destino antes de iniciar o processamento.
         if (pastaDestino == null || pastaDestino.isBlank()) {
             throw new IllegalArgumentException(
                     "Pasta de saída não informada.");
