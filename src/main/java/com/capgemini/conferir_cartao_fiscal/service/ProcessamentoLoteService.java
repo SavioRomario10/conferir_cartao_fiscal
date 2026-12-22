@@ -70,6 +70,13 @@ public class ProcessamentoLoteService {
         return processarLote(caminhoExcel, pastaDestino, gerarJson);
     }
 
+    public ResultadoProcessamento executar(
+            List<LojaExcel> lojas,
+            String pastaDestino) throws Exception {
+
+        return processarLojas(lojas, pastaDestino, false);
+    }
+
     private ResultadoProcessamento processarLote(
             String caminhoExcel,
             String pastaDestino,
@@ -187,6 +194,92 @@ public class ProcessamentoLoteService {
 
         log.info(
                 "Processamento finalizado. Sucesso: {} Erros: {}",
+                sucesso,
+                erro);
+
+        return processarLojas(lojas, pastaDestino, gerarJson);
+    }
+
+    private ResultadoProcessamento processarLojas(
+            List<LojaExcel> lojas,
+            String pastaDestino,
+            boolean gerarJson) throws Exception {
+
+        if (lojas == null || lojas.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Nenhuma loja informada para processamento.");
+        }
+
+        if (pastaDestino == null || pastaDestino.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Pasta de destino não informada.");
+        }
+
+        Path diretorioSaida = Path.of(pastaDestino);
+        Files.createDirectories(diretorioSaida);
+
+        if (!Files.isDirectory(diretorioSaida)
+                || !Files.isWritable(diretorioSaida)) {
+
+            throw new IllegalStateException(
+                    "Pasta de saída indisponível: "
+                            + diretorioSaida.toAbsolutePath());
+        }
+
+        int sucesso = 0;
+        int erro = 0;
+
+        log.info(
+                "Iniciando processamento de {} lojas",
+                lojas.size());
+
+        relatorioService.iniciarProcessamento();
+
+        for (LojaExcel loja : lojas) {
+
+            try {
+
+                Empresa empresa =
+                        empresaService.montarEmpresa(loja);
+
+                String arquivoPdf =
+                        jasperService.gerarPdf(
+                                empresa,
+                                pastaDestino);
+
+                if (gerarJson) {
+
+                    jsonCartaoFiscalService.gerarTxt(
+                            empresa,
+                            pastaDestino);
+                }
+
+                sucesso++;
+
+                relatorioService.registrarSucesso(
+                        empresa.getSigla(),
+                        empresa.getOrigemConsulta());
+
+                log.info(
+                        "PDF gerado com sucesso: {}",
+                        arquivoPdf);
+
+            } catch (Exception e) {
+
+                erro++;
+
+                log.error(
+                        "Erro ao processar loja {}",
+                        loja.getSigla(),
+                        e);
+
+                relatorioService.registrarErro(
+                        loja.getSigla(),
+                        e);
+            }
+        }
+
+        relatorioService.finalizarProcessamento(
                 sucesso,
                 erro);
 

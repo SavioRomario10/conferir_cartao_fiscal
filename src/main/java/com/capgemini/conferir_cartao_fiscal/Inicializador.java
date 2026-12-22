@@ -4,6 +4,10 @@ import com.capgemini.conferir_cartao_fiscal.exception.PlanilhaInvalidaException;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.service.ProcessamentoLoteService;
 
+import com.capgemini.conferir_cartao_fiscal.view.TelaPrincipal;
+import javax.swing.SwingUtilities;
+import java.awt.GraphicsEnvironment;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -94,7 +98,22 @@ public class Inicializador implements CommandLineRunner {
         if (!modoAutomatico) {
 
             log.info("Modo manual selecionado.");
-            log.info("Interface gráfica será implementada.");
+
+            if (GraphicsEnvironment.isHeadless()) {
+
+                log.info(
+                        "Ambiente sem suporte gráfico. Interface não será iniciada.");
+
+                return;
+            }
+
+            SwingUtilities.invokeLater(() -> {
+
+                TelaPrincipal tela =
+                        new TelaPrincipal(processamentoLoteService);
+                tela.setVisible(true);
+
+            });
 
             return;
         }

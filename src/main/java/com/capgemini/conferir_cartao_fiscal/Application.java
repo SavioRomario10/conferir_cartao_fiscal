@@ -11,12 +11,16 @@ public class Application {
 
     public static void main(String[] args) {
 
-        ConfigurableApplicationContext context =
-                SpringApplication.run(Application.class, args);
-
         boolean modoAutomatico =
                 Arrays.stream(args)
                         .anyMatch("--auto"::equalsIgnoreCase);
+
+        if (!modoAutomatico) {
+            System.setProperty("java.awt.headless", "false");
+        }
+
+        ConfigurableApplicationContext context =
+                SpringApplication.run(Application.class, args);
 
         if (modoAutomatico) {
 

@@ -158,6 +158,12 @@ public class EmpresaService {
         empresa.setCnpj(
                 response.getTaxId());
 
+        if (response == null || response.getCompany() == null) {
+
+            throw new IllegalStateException(
+                    "A CNPJA não retornou dados empresariais completos.");
+        }
+
         empresa.setNomeEmpresarial(
                 response.getCompany().getName());
 

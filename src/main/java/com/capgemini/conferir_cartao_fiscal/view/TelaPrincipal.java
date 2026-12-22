@@ -1,0 +1,515 @@
+package com.capgemini.conferir_cartao_fiscal.view;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.io.File;
+
+import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
+import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
+import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
+import com.capgemini.conferir_cartao_fiscal.service.ProcessamentoLoteService;
+
+import java.util.List;
+
+public class TelaPrincipal extends JFrame {
+
+    private final ProcessamentoLoteService processamentoLoteService;
+
+    private final JProgressBar barraProgresso =
+            new JProgressBar();
+
+    private final JLabel labelStatus =
+            new JLabel("Aguardando processamento.");
+
+    private final JButton botaoAbrirPasta =
+            new JButton("Abrir pasta dos PDFs");
+
+    private final JRadioButton radioExcel =
+            new JRadioButton("Importar Excel", true);
+
+    private final JRadioButton radioManual =
+            new JRadioButton("Preenchimento manual");
+
+    private final JTextField campoExcel =
+            new JTextField(25);
+
+    private final JTextField campoSigla =
+            new JTextField(25);
+
+    private final JTextField campoCnpj =
+            new JTextField(25);
+
+    private final JTextField campoInscricao =
+            new JTextField(25);
+
+    private final JTextField campoDestino =
+            new JTextField(25);
+
+    private final JTextArea areaMensagens =
+            new JTextArea(8, 40);
+
+    private final JButton botaoProcessar =
+            new JButton("Gerar Cartões Fiscais");
+
+    private final CardLayout cardLayout =
+            new CardLayout();
+
+    private final JPanel painelEntrada =
+            new JPanel(cardLayout);
+
+    public TelaPrincipal(
+            ProcessamentoLoteService processamentoLoteService) {
+
+        this.processamentoLoteService =
+                processamentoLoteService;
+
+        setTitle("Conferir Cartão Fiscal");
+
+        setSize(650, 550);
+        setLocationRelativeTo(null);
+
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JPanel painelPrincipal =
+                new JPanel(new BorderLayout(10, 10));
+
+        painelPrincipal.setBorder(
+                new EmptyBorder(15, 15, 15, 15));
+
+        JPanel painelOpcoes =
+                new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        ButtonGroup grupo = new ButtonGroup();
+
+        grupo.add(radioExcel);
+        grupo.add(radioManual);
+
+        painelOpcoes.add(radioExcel);
+        painelOpcoes.add(radioManual);
+
+        painelEntrada.add(
+                criarPainelExcel(),
+                "EXCEL");
+
+        painelEntrada.add(
+                criarPainelManual(),
+                "MANUAL");
+
+        radioExcel.addActionListener(
+                e -> cardLayout.show(painelEntrada, "EXCEL"));
+
+        radioManual.addActionListener(
+                e -> cardLayout.show(painelEntrada, "MANUAL"));
+
+        JPanel painelSuperior =
+                new JPanel(new BorderLayout());
+
+        painelSuperior.add(
+                painelOpcoes,
+                BorderLayout.NORTH);
+
+        painelSuperior.add(
+                painelEntrada,
+                BorderLayout.CENTER);
+
+        JPanel painelDestino =
+                new JPanel(new BorderLayout(5, 5));
+
+        painelDestino.setBorder(
+                BorderFactory.createTitledBorder(
+                        "Pasta de destino"));
+
+        JButton botaoDestino =
+                new JButton("Selecionar pasta");
+
+        botaoDestino.addActionListener(
+                e -> selecionarDestino());
+
+        painelDestino.add(
+                campoDestino,
+                BorderLayout.CENTER);
+
+        painelDestino.add(
+                botaoDestino,
+                BorderLayout.EAST);
+
+        JPanel painelCentro =
+                new JPanel(new BorderLayout(10, 10));
+
+        painelCentro.add(
+                painelSuperior,
+                BorderLayout.NORTH);
+
+        painelCentro.add(
+                painelDestino,
+                BorderLayout.SOUTH);
+
+        painelPrincipal.add(
+                painelCentro,
+                BorderLayout.NORTH);
+
+        areaMensagens.setEditable(false);
+
+        JScrollPane scroll =
+                new JScrollPane(areaMensagens);
+
+        scroll.setBorder(
+                BorderFactory.createTitledBorder(
+                        "Mensagens do processamento"));
+
+        painelPrincipal.add(
+                scroll,
+                BorderLayout.CENTER);
+
+        // Botões inferiores
+        JPanel painelInferior =
+                new JPanel(new FlowLayout(FlowLayout.RIGHT));
+
+        painelInferior.add(botaoAbrirPasta);
+        painelInferior.add(botaoProcessar);
+
+// Configuração da barra de progresso
+        barraProgresso.setStringPainted(true);
+        barraProgresso.setString("Aguardando");
+        barraProgresso.setMinimum(0);
+        barraProgresso.setMaximum(100);
+
+// Evento para abrir a pasta
+        botaoAbrirPasta.addActionListener(
+                e -> abrirPastaDestino());
+
+// Painel de progresso
+        JPanel painelProgresso =
+                new JPanel(new BorderLayout(5, 5));
+
+        painelProgresso.add(
+                labelStatus,
+                BorderLayout.NORTH);
+
+        painelProgresso.add(
+                barraProgresso,
+                BorderLayout.CENTER);
+
+// Rodapé
+        JPanel painelRodape =
+                new JPanel(new BorderLayout(5, 10));
+
+        painelRodape.add(
+                painelProgresso,
+                BorderLayout.NORTH);
+
+        painelRodape.add(
+                painelInferior,
+                BorderLayout.SOUTH);
+
+// Adicionar rodapé à janela
+        painelPrincipal.add(
+                painelRodape,
+                BorderLayout.SOUTH);
+
+// Adicionar painel principal à janela
+        add(painelPrincipal);
+
+
+        botaoProcessar.addActionListener(
+                e -> iniciarProcessamento());
+    }
+
+    private JPanel criarPainelExcel() {
+
+        JPanel painel =
+                new JPanel(new BorderLayout(5, 5));
+
+        painel.setBorder(
+                BorderFactory.createTitledBorder(
+                        "Selecionar planilha Excel"));
+
+        JButton botaoSelecionar =
+                new JButton("Procurar");
+
+        botaoSelecionar.addActionListener(
+                e -> selecionarExcel());
+
+        painel.add(
+                campoExcel,
+                BorderLayout.CENTER);
+
+        painel.add(
+                botaoSelecionar,
+                BorderLayout.EAST);
+
+        return painel;
+    }
+
+    private JPanel criarPainelManual() {
+
+        JPanel painel =
+                new JPanel(new GridLayout(3, 2, 5, 8));
+
+        painel.setBorder(
+                BorderFactory.createTitledBorder(
+                        "Dados da loja"));
+
+        painel.add(new JLabel("Sigla:"));
+        painel.add(campoSigla);
+
+        painel.add(new JLabel("CNPJ:"));
+        painel.add(campoCnpj);
+
+        painel.add(new JLabel("Inscrição estadual:"));
+        painel.add(campoInscricao);
+
+        return painel;
+    }
+
+    private void selecionarExcel() {
+
+        JFileChooser chooser =
+                new JFileChooser();
+
+        chooser.setDialogTitle(
+                "Selecionar planilha Excel");
+
+        int resultado =
+                chooser.showOpenDialog(this);
+
+        if (resultado == JFileChooser.APPROVE_OPTION) {
+
+            File arquivo =
+                    chooser.getSelectedFile();
+
+            campoExcel.setText(
+                    arquivo.getAbsolutePath());
+        }
+    }
+
+    private void selecionarDestino() {
+
+        JFileChooser chooser =
+                new JFileChooser();
+
+        chooser.setFileSelectionMode(
+                JFileChooser.DIRECTORIES_ONLY);
+
+        chooser.setDialogTitle(
+                "Selecionar pasta de destino");
+
+        int resultado =
+                chooser.showOpenDialog(this);
+
+        if (resultado == JFileChooser.APPROVE_OPTION) {
+
+            File pasta =
+                    chooser.getSelectedFile();
+
+            campoDestino.setText(
+                    pasta.getAbsolutePath());
+        }
+    }
+
+    private void iniciarProcessamento() {
+
+        String pastaDestino = campoDestino.getText().trim();
+
+        if (pastaDestino.isBlank()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecione a pasta de destino.");
+
+            return;
+        }
+
+        boolean modoExcel = radioExcel.isSelected();
+
+        String caminhoExcel = campoExcel.getText().trim();
+
+        LojaExcel lojaManual = null;
+
+        if (modoExcel) {
+
+            if (caminhoExcel.isBlank()) {
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Selecione uma planilha Excel.");
+
+                return;
+            }
+
+        } else {
+
+            String sigla = campoSigla.getText().trim();
+
+            String cnpj = CnpjUtils.limpar(
+                    campoCnpj.getText().trim());
+
+            String inscricao = campoInscricao.getText().trim();
+
+            if (sigla.isBlank()
+                    || cnpj.isBlank()
+                    || inscricao.isBlank()) {
+
+                if (!CnpjUtils.valido(cnpj)) {
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "CNPJ inválido. Informe um CNPJ com 14 dígitos.",
+                            "Validação",
+                            JOptionPane.WARNING_MESSAGE);
+
+                    return;
+                }
+
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Preencha todos os dados da loja.");
+
+                return;
+            }
+
+            lojaManual =
+                    new LojaExcel(cnpj, inscricao, sigla);
+        }
+
+        final LojaExcel lojaSelecionada = lojaManual;
+
+        botaoProcessar.setEnabled(false);
+
+        areaMensagens.append(
+                "Iniciando processamento...\n");
+
+        barraProgresso.setIndeterminate(true);
+        barraProgresso.setString("Processando...");
+
+        labelStatus.setText(
+                "Consultando dados e gerando PDFs...");
+
+
+        SwingWorker<ResultadoProcessamento, Void> worker =
+                new SwingWorker<>() {
+
+                    @Override
+                    protected ResultadoProcessamento doInBackground()
+                            throws Exception {
+
+                        if (modoExcel) {
+
+                            return processamentoLoteService.executar(
+                                    caminhoExcel,
+                                    pastaDestino);
+                        }
+
+                        return processamentoLoteService.executar(
+                                List.of(lojaSelecionada),
+                                pastaDestino);
+                    }
+
+                    @Override
+                    protected void done() {
+
+                        try {
+
+                            ResultadoProcessamento resultado = get();
+
+                            barraProgresso.setIndeterminate(false);
+
+                            if (resultado.getErros() == 0) {
+
+                                barraProgresso.setValue(100);
+                                barraProgresso.setString("Concluído");
+
+                                labelStatus.setText(
+                                        "Processamento finalizado com sucesso.");
+
+                            } else if (resultado.getSucessos() > 0) {
+
+                                barraProgresso.setValue(100);
+                                barraProgresso.setString("Concluído com erros");
+
+                                labelStatus.setText(
+                                        "Algumas lojas não foram processadas.");
+
+                            } else {
+
+                                barraProgresso.setValue(0);
+                                barraProgresso.setString("Falha no processamento");
+
+                                labelStatus.setText(
+                                        "Nenhum PDF foi gerado.");
+                            }
+
+                            areaMensagens.append(
+                                    "Processamento finalizado.\n");
+
+                            areaMensagens.append(
+                                    "Sucessos: "
+                                            + resultado.getSucessos()
+                                            + "\n");
+
+                            areaMensagens.append(
+                                    "Erros: "
+                                            + resultado.getErros()
+                                            + "\n");
+
+                        } catch (Exception e) {
+
+                            areaMensagens.append(
+                                    "Erro: " + e.getMessage() + "\n");
+
+                            barraProgresso.setIndeterminate(false);
+
+                            barraProgresso.setValue(0);
+                            barraProgresso.setString("Erro");
+
+                            labelStatus.setText(
+                                    "Falha durante o processamento.");
+
+                        } finally {
+
+                            botaoProcessar.setEnabled(true);
+                        }
+                    }
+                };
+
+        worker.execute();
+    }
+
+    private void abrirPastaDestino() {
+
+        String caminho = campoDestino.getText().trim();
+
+        if (caminho.isBlank()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecione uma pasta de destino.");
+
+            return;
+        }
+
+        File pasta = new File(caminho);
+
+        if (!pasta.exists() || !pasta.isDirectory()) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "A pasta selecionada não existe.");
+
+            return;
+        }
+
+        try {
+
+            Desktop.getDesktop().open(pasta);
+
+        } catch (Exception e) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível abrir a pasta: "
+                            + e.getMessage());
+        }
+    }
+}
