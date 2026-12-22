@@ -16,10 +16,15 @@ public class BrasilApiResponse {
     private String complemento;
     private String bairro;
     private String logradouro;
+    private String descricao_tipo_de_logradouro;
     private String numero;
 
     public BrasilApiResponse() {}
-    public BrasilApiResponse(String bairro, String cep, String cnpj, String complemento, String inscricao_estadual, String logradouro, String municipio, String nome_empresarial, String nome_fantasia, String numero, String uf) {
+    public BrasilApiResponse(
+            String bairro, String cep, String cnpj, String complemento,
+            String inscricao_estadual, String logradouro, String descricao_tipo_de_logradouro,
+            String municipio, String nome_empresarial, String nome_fantasia,
+            String numero, String uf) {
         this.bairro = bairro;
         this.cep = cep;
         this.cnpj = cnpj;
@@ -29,6 +34,7 @@ public class BrasilApiResponse {
         this.municipio = municipio;
         this.nome_empresarial = nome_empresarial;
         this.nome_fantasia = nome_fantasia;
+        this.descricao_tipo_de_logradouro = descricao_tipo_de_logradouro;
         this.numero = numero;
         this.uf = uf;
     }
@@ -62,6 +68,12 @@ public class BrasilApiResponse {
     }
     public void setLogradouro(String logradouro) {
         this.logradouro = logradouro;
+    }
+    public String getDescricao_tipo_de_logradouro() {
+        return descricao_tipo_de_logradouro;
+    }
+    public void setDescricao_tipo_de_logradouro(String descricao_tipo_de_logradouro) {
+        this.descricao_tipo_de_logradouro = descricao_tipo_de_logradouro;
     }
     public String getMunicipio() {
         return municipio;

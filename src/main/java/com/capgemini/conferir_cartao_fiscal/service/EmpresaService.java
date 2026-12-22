@@ -4,6 +4,8 @@ import com.capgemini.conferir_cartao_fiscal.model.Empresa;
 import com.capgemini.conferir_cartao_fiscal.model.dto.BrasilApiResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.CnpjaResponse;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
+import com.capgemini.conferir_cartao_fiscal.util.LogradouroUtils;
+
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,6 +72,8 @@ public class EmpresaService {
                     empresa,
                     response);
 
+            validarLogradouro(empresa);
+
             preencherDadosIbge(
                     empresa);
 
@@ -93,6 +97,8 @@ public class EmpresaService {
             preencherDadosCnpja(
                     empresa,
                     response);
+
+            validarLogradouro(empresa);
 
             preencherDadosIbge(
                     empresa);
@@ -141,8 +147,12 @@ public class EmpresaService {
         empresa.setBairro(
                 response.getBairro());
 
-        empresa.setLogradouro(
-                response.getLogradouro());
+        String logradouroCompleto =
+                LogradouroUtils.montar(
+                        response.getDescricao_tipo_de_logradouro(),
+                        response.getLogradouro());
+
+        empresa.setLogradouro(logradouroCompleto);
 
         empresa.setNumero(
                 response.getNumero());
@@ -171,7 +181,8 @@ public class EmpresaService {
                 response.getAddress().getZip());
 
         empresa.setLogradouro(
-                response.getAddress().getStreet());
+                LogradouroUtils.normalizar(
+                        response.getAddress().getStreet()));
 
         empresa.setNumero(
                 response.getAddress().getNumber());
@@ -200,5 +211,26 @@ public class EmpresaService {
                 ibgeService.obterCodigoMunicipio(
                         empresa.getUf(),
                         empresa.getMunicipio()));
+    }
+
+    private void validarLogradouro(Empresa empresa) {
+
+        String logradouro = empresa.getLogradouro();
+
+        if (logradouro == null || logradouro.isBlank()) {
+
+            throw new IllegalStateException(
+                    "Logradouro não informado para a loja "
+                            + empresa.getSigla());
+        }
+
+        if (!LogradouroUtils.possuiTipo(logradouro)) {
+
+            log.warn(
+                    "Logradouro sem tipo identificado. "
+                            + "Loja: {} | Logradouro: {}",
+                    empresa.getSigla(),
+                    logradouro);
+        }
     }
 }

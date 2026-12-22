@@ -23,13 +23,13 @@ public class TelaPrincipal extends JFrame {
             new JLabel("Aguardando processamento.");
 
     private final JButton botaoAbrirPasta =
-            new JButton("Abrir pasta dos PDFs");
+            new JButton("Abrir PDFs");
 
     private final JRadioButton radioExcel =
-            new JRadioButton("Importar Excel", true);
+            new JRadioButton("Importar Excel");
 
     private final JRadioButton radioManual =
-            new JRadioButton("Preenchimento manual");
+            new JRadioButton("Preenchimento manual", true);
 
     private final JTextField campoExcel =
             new JTextField(25);
@@ -47,10 +47,10 @@ public class TelaPrincipal extends JFrame {
             new JTextField(25);
 
     private final JTextArea areaMensagens =
-            new JTextArea(8, 40);
+            new JTextArea(7, 40);
 
     private final JButton botaoProcessar =
-            new JButton("Gerar Cartões Fiscais");
+            new JButton("Gerar PDFs");
 
     private final CardLayout cardLayout =
             new CardLayout();
@@ -64,9 +64,22 @@ public class TelaPrincipal extends JFrame {
         this.processamentoLoteService =
                 processamentoLoteService;
 
+        botaoAbrirPasta.setEnabled(false);
+
         setTitle("Conferir Cartão Fiscal");
 
-        setSize(650, 550);
+        java.net.URL urlIcone =
+                getClass().getResource("/icons/capgemini.png");
+
+        if (urlIcone != null) {
+
+            ImageIcon icone = new ImageIcon(urlIcone);
+
+            setIconImage(icone.getImage());
+        }
+
+        setSize(610, 490);
+        setResizable(false);
         setLocationRelativeTo(null);
 
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -75,7 +88,7 @@ public class TelaPrincipal extends JFrame {
                 new JPanel(new BorderLayout(10, 10));
 
         painelPrincipal.setBorder(
-                new EmptyBorder(15, 15, 15, 15));
+                new EmptyBorder(10, 10,10, 10));
 
         JPanel painelOpcoes =
                 new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -85,8 +98,8 @@ public class TelaPrincipal extends JFrame {
         grupo.add(radioExcel);
         grupo.add(radioManual);
 
-        painelOpcoes.add(radioExcel);
         painelOpcoes.add(radioManual);
+        painelOpcoes.add(radioExcel);
 
         painelEntrada.add(
                 criarPainelExcel(),
@@ -95,6 +108,8 @@ public class TelaPrincipal extends JFrame {
         painelEntrada.add(
                 criarPainelManual(),
                 "MANUAL");
+
+        cardLayout.show(painelEntrada, "MANUAL");
 
         radioExcel.addActionListener(
                 e -> cardLayout.show(painelEntrada, "EXCEL"));
@@ -245,20 +260,42 @@ public class TelaPrincipal extends JFrame {
     private JPanel criarPainelManual() {
 
         JPanel painel =
-                new JPanel(new GridLayout(3, 2, 5, 8));
+                new JPanel(new GridBagLayout());
 
         painel.setBorder(
                 BorderFactory.createTitledBorder(
                         "Dados da loja"));
 
-        painel.add(new JLabel("Sigla:"));
-        painel.add(campoSigla);
+        GridBagConstraints gbc =
+                new GridBagConstraints();
 
-        painel.add(new JLabel("CNPJ:"));
-        painel.add(campoCnpj);
+        gbc.gridy = 0;
+        gbc.insets = new Insets(3, 2, 3, 2);
+        gbc.anchor = GridBagConstraints.WEST;
 
-        painel.add(new JLabel("Inscrição estadual:"));
-        painel.add(campoInscricao);
+        // SIGLA
+        gbc.gridx = 0;
+        painel.add(new JLabel("Sigla:"), gbc);
+
+        gbc.gridx = 1;
+        campoSigla.setColumns(4);
+        painel.add(campoSigla, gbc);
+
+        // CNPJ
+        gbc.gridx = 2;
+        painel.add(new JLabel("CNPJ:"), gbc);
+
+        gbc.gridx = 3;
+        campoCnpj.setColumns(12);
+        painel.add(campoCnpj, gbc);
+
+        // INSCRIÇÃO ESTADUAL
+        gbc.gridx = 4;
+        painel.add(new JLabel("IE:"), gbc);
+
+        gbc.gridx = 5;
+        campoInscricao.setColumns(12);
+        painel.add(campoInscricao, gbc);
 
         return painel;
     }
@@ -386,6 +423,7 @@ public class TelaPrincipal extends JFrame {
         labelStatus.setText(
                 "Consultando dados e gerando PDFs...");
 
+        botaoAbrirPasta.setEnabled(false);
 
         SwingWorker<ResultadoProcessamento, Void> worker =
                 new SwingWorker<>() {
@@ -412,6 +450,9 @@ public class TelaPrincipal extends JFrame {
                         try {
 
                             ResultadoProcessamento resultado = get();
+
+                            botaoAbrirPasta.setEnabled(
+                                    resultado.getSucessos() > 0);
 
                             barraProgresso.setIndeterminate(false);
 
