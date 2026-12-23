@@ -14,6 +14,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
+import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
+
+import java.util.List;
+
 @Component
 public class Inicializador implements CommandLineRunner {
 
@@ -51,6 +56,9 @@ public class Inicializador implements CommandLineRunner {
         String caminhoExcel = excelPadrao;
         String pastaDestino = pastaPdfPadrao;
 
+        String dadosLoja = null;
+        boolean excelInformado = false;
+
         for (int i = 0; i < args.length; i++) {
 
             String argumento = args[i];
@@ -72,6 +80,8 @@ public class Inicializador implements CommandLineRunner {
                 }
 
                 caminhoExcel = args[++i];
+
+                excelInformado = true;
                 continue;
             }
 
@@ -90,8 +100,32 @@ public class Inicializador implements CommandLineRunner {
                 continue;
             }
 
+            if ("--data".equalsIgnoreCase(argumento)) {
+
+                if (i + 1 >= args.length
+                        || args[i + 1].isBlank()
+                        || args[i + 1].startsWith("--")) {
+
+                    log.error("Dados da loja não informados.");
+                    codigoSaida = 2;
+                    return;
+                }
+
+                dadosLoja = args[++i];
+                continue;
+            }
+
             log.error("Argumento não reconhecido: {}", argumento);
             codigoSaida = 3;
+            return;
+        }
+
+        if (dadosLoja != null && excelInformado) {
+
+            log.error(
+                    "Utilize --excel ou --data, nunca os dois.");
+
+            codigoSaida = 2;
             return;
         }
 
@@ -125,11 +159,60 @@ public class Inicializador implements CommandLineRunner {
             log.info("Excel: {}", caminhoExcel);
             log.info("Destino dos PDFs: {}", pastaDestino);
 
-            ResultadoProcessamento resultado =
-                    processamentoLoteService.executar(
-                            caminhoExcel,
-                            pastaDestino,
-                            true);
+            ResultadoProcessamento resultado;
+
+            if (dadosLoja != null) {
+
+                String[] campos = dadosLoja.split(",", -1);
+
+                if (campos.length != 3) {
+
+                    log.error(
+                            "Formato inválido. Utilize SIGLA,CNPJ,IE.");
+
+                    codigoSaida = 2;
+                    return;
+                }
+
+                String sigla = campos[0].trim();
+
+                String cnpj = CnpjUtils.limpar(
+                        campos[1].trim());
+
+                String inscricaoEstadual = campos[2].trim();
+
+                if (sigla.isBlank()
+                        || cnpj == null
+                        || cnpj.isBlank()
+                        || inscricaoEstadual.isBlank()) {
+
+                    log.error(
+                            "SIGLA, CNPJ e IE são obrigatórios.");
+
+                    codigoSaida = 2;
+                    return;
+                }
+
+                LojaExcel loja =
+                        new LojaExcel(
+                                cnpj,
+                                inscricaoEstadual,
+                                sigla);
+
+                resultado =
+                        processamentoLoteService.executar(
+                                List.of(loja),
+                                pastaDestino,
+                                true);
+
+            } else {
+
+                resultado =
+                        processamentoLoteService.executar(
+                                caminhoExcel,
+                                pastaDestino,
+                                true);
+            }
 
             if (resultado.getErros() > 0) {
 

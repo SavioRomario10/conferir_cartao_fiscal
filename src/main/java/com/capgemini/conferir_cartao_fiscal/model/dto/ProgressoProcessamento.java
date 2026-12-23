@@ -8,6 +8,7 @@ public class ProgressoProcessamento {
     private final int erros;
     private final String siglaLoja;
     private final boolean sucessoLoja;
+    private final String mensagem;
 
     public ProgressoProcessamento(
             int total,
@@ -15,7 +16,8 @@ public class ProgressoProcessamento {
             int sucessos,
             int erros,
             String siglaLoja,
-            boolean sucessoLoja) {
+            boolean sucessoLoja,
+            String mensagem) {
 
         this.total = total;
         this.processadas = processadas;
@@ -23,6 +25,7 @@ public class ProgressoProcessamento {
         this.erros = erros;
         this.sucessoLoja = sucessoLoja;
         this.siglaLoja = siglaLoja;
+        this.mensagem = mensagem;
     }
 
     public int getTotal() {
@@ -51,5 +54,8 @@ public class ProgressoProcessamento {
 
         return (int) Math.round(
                 (processadas * 100.0) / total);
+    }
+    public String getMensagem() {
+        return mensagem;
     }
 }

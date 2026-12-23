@@ -475,20 +475,16 @@ public class TelaPrincipal extends JFrame {
                                             + progresso.getErros());
 
                             // Registra o resultado individual da loja
-                            if (progresso.isSucessoLoja()) {
+                            String status = progresso.isSucessoLoja()
+                                    ? "[OK] "
+                                    : "[ERRO] ";
 
-                                areaMensagens.append(
-                                        "[OK] "
-                                                + progresso.getSiglaLoja()
-                                                + " - PDF gerado com sucesso.\n");
-
-                            } else {
-
-                                areaMensagens.append(
-                                        "[ERRO] "
-                                                + progresso.getSiglaLoja()
-                                                + " - Falha no processamento.\n");
-                            }
+                            areaMensagens.append(
+                                    status
+                                            + progresso.getSiglaLoja()
+                                            + " - "
+                                            + progresso.getMensagem()
+                                            + "\n");
 
                             // Mantém a última mensagem visível
                             areaMensagens.setCaretPosition(
@@ -541,6 +537,23 @@ public class TelaPrincipal extends JFrame {
 
                         } catch (Exception e) {
 
+                            Throwable causa = e;
+
+                            if (e instanceof java.util.concurrent.ExecutionException
+                                    && e.getCause() != null) {
+
+                                causa = e.getCause();
+                            }
+
+                            String mensagem = causa.getMessage();
+
+                            if (mensagem == null || mensagem.isBlank()) {
+                                mensagem = "Erro inesperado durante o processamento.";
+                            }
+
+                            areaMensagens.append(
+                                    "[ERRO] " + mensagem + "\n");
+
                             barraProgresso.setIndeterminate(false);
                             barraProgresso.setValue(0);
                             barraProgresso.setString("Erro");
@@ -548,12 +561,6 @@ public class TelaPrincipal extends JFrame {
                             labelStatus.setText(
                                     "Falha durante o processamento.");
 
-                            areaMensagens.append(
-                                    "Erro: " + e.getMessage() + "\n");
-
-                        } finally {
-
-                            botaoProcessar.setEnabled(true);
                         }
                     }
                 };

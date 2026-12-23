@@ -16,6 +16,10 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
 
+import jakarta.validation.Validator;
+import jakarta.validation.ConstraintViolation;
+import java.util.Set;
+
 @Service
 public class ProcessamentoLoteService {
 
@@ -33,19 +37,22 @@ public class ProcessamentoLoteService {
     private final JasperService jasperService;
     private final RelatorioProcessamentoService relatorioService;
     private final JsonCartaoFiscalService jsonCartaoFiscalService;
+    private final Validator validator;
 
     public ProcessamentoLoteService(
             EmpresaService empresaService,
             ExcelService excelService,
             JasperService jasperService,
             RelatorioProcessamentoService relatorioService,
-            JsonCartaoFiscalService jsonCartaoFiscalService) {
+            JsonCartaoFiscalService jsonCartaoFiscalService,
+            Validator validator) {
 
         this.empresaService = empresaService;
         this.excelService = excelService;
         this.jasperService = jasperService;
         this.relatorioService = relatorioService;
         this.jsonCartaoFiscalService = jsonCartaoFiscalService;
+        this.validator = validator;
     }
 
     // Execução padrão
@@ -133,6 +140,19 @@ public class ProcessamentoLoteService {
                 callback);
     }
 
+    //Processamento com CSV
+    public ResultadoProcessamento executar(
+            List<LojaExcel> lojas,
+            String pastaDestino,
+            boolean gerarJson) throws Exception {
+
+        return processarLojas(
+                lojas,
+                pastaDestino,
+                gerarJson,
+                null);
+    }
+
     // Leitura do Excel
     private ResultadoProcessamento processarLote(
             String caminhoExcel,
@@ -155,15 +175,13 @@ public class ProcessamentoLoteService {
         } catch (Exception e) {
 
             log.error(
-                    "Erro ao ler a planilha: {}",
-                    caminhoExcel,
-                    e);
+                    "Erro ao ler ou validar a planilha: {}",
+                    caminhoExcel, e);
 
             throw new PlanilhaInvalidaException(
-                    "Não foi possível ler ou validar a planilha: "
-                            + caminhoExcel,
-                    e);
+                    "Planilha inválida: " + e.getMessage(), e);
         }
+
 
         // Processa as lojas apenas uma vez
         return processarLojas(
@@ -218,8 +236,37 @@ public class ProcessamentoLoteService {
         for (LojaExcel loja : lojas) {
 
             boolean sucessoLoja = false;
+            String mensagem = "";
 
             try {
+
+                Set<ConstraintViolation<LojaExcel>> violacoes =
+                        validator.validate(loja);
+
+                if (!violacoes.isEmpty()) {
+
+                    String mensagemValidacao =
+                            violacoes.iterator()
+                                    .next()
+                                    .getMessage();
+
+                    throw new IllegalArgumentException(
+                            mensagemValidacao);
+                }
+
+                if (loja.getSigla() == null
+                        || loja.getSigla().isBlank()) {
+
+                    throw new IllegalArgumentException(
+                            "Sigla da loja não informada.");
+                }
+
+                if (loja.getInscricaoEstadual() == null
+                        || loja.getInscricaoEstadual().isBlank()) {
+
+                    throw new IllegalArgumentException(
+                            "Inscrição estadual não informada.");
+                }
 
                 Empresa empresa =
                         empresaService.montarEmpresa(loja);
@@ -257,6 +304,7 @@ public class ProcessamentoLoteService {
                         arquivoPdf);
 
                 sucessoLoja = true;
+                mensagem = "PDF gerado com sucesso.";
 
             } catch (Exception e) {
 
@@ -270,6 +318,8 @@ public class ProcessamentoLoteService {
                 relatorioService.registrarErro(
                         loja.getSigla(),
                         e);
+
+                mensagem = e.getMessage();
             }
 
             // Notificação do progresso
@@ -282,7 +332,8 @@ public class ProcessamentoLoteService {
                                 sucesso,
                                 erro,
                                 loja.getSigla(),
-                                sucessoLoja);
+                                sucessoLoja,
+                                mensagem);
 
                 callback.accept(progresso);
             }
