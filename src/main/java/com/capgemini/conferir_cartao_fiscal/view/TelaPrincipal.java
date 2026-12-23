@@ -5,6 +5,7 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.io.File;
 
+import com.capgemini.conferir_cartao_fiscal.model.dto.ProgressoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
@@ -417,15 +418,16 @@ public class TelaPrincipal extends JFrame {
         areaMensagens.append(
                 "Iniciando processamento...\n");
 
-        barraProgresso.setIndeterminate(true);
-        barraProgresso.setString("Processando...");
+        barraProgresso.setMinimum(0);
+        barraProgresso.setMaximum(100);
+        barraProgresso.setValue(0);
 
         labelStatus.setText(
                 "Consultando dados e gerando PDFs...");
 
         botaoAbrirPasta.setEnabled(false);
 
-        SwingWorker<ResultadoProcessamento, Void> worker =
+        SwingWorker<ResultadoProcessamento, ProgressoProcessamento> worker =
                 new SwingWorker<>() {
 
                     @Override
@@ -436,12 +438,62 @@ public class TelaPrincipal extends JFrame {
 
                             return processamentoLoteService.executar(
                                     caminhoExcel,
-                                    pastaDestino);
+                                    pastaDestino,
+                                    progresso -> publish(progresso));
                         }
 
                         return processamentoLoteService.executar(
                                 List.of(lojaSelecionada),
-                                pastaDestino);
+                                pastaDestino,
+                                progresso -> publish(progresso));
+                    }
+
+                    @Override
+                    protected void process(
+                            List<ProgressoProcessamento> atualizacoes) {
+
+                        for (ProgressoProcessamento progresso : atualizacoes) {
+
+                            // Atualiza a barra de progresso
+                            barraProgresso.setIndeterminate(false);
+
+                            barraProgresso.setValue(
+                                    progresso.getPercentual());
+
+                            barraProgresso.setString(
+                                    progresso.getPercentual() + "%");
+
+                            // Atualiza o status
+                            labelStatus.setText(
+                                    "Loja: " + progresso.getSiglaLoja()
+                                            + " | Processadas: "
+                                            + progresso.getProcessadas()
+                                            + "/" + progresso.getTotal()
+                                            + " | Sucessos: "
+                                            + progresso.getSucessos()
+                                            + " | Erros: "
+                                            + progresso.getErros());
+
+                            // Registra o resultado individual da loja
+                            if (progresso.isSucessoLoja()) {
+
+                                areaMensagens.append(
+                                        "[OK] "
+                                                + progresso.getSiglaLoja()
+                                                + " - PDF gerado com sucesso.\n");
+
+                            } else {
+
+                                areaMensagens.append(
+                                        "[ERRO] "
+                                                + progresso.getSiglaLoja()
+                                                + " - Falha no processamento.\n");
+                            }
+
+                            // Mantém a última mensagem visível
+                            areaMensagens.setCaretPosition(
+                                    areaMensagens.getDocument().getLength());
+                        }
                     }
 
                     @Override
@@ -451,15 +503,12 @@ public class TelaPrincipal extends JFrame {
 
                             ResultadoProcessamento resultado = get();
 
-                            botaoAbrirPasta.setEnabled(
-                                    resultado.getSucessos() > 0);
-
                             barraProgresso.setIndeterminate(false);
 
                             if (resultado.getErros() == 0) {
 
                                 barraProgresso.setValue(100);
-                                barraProgresso.setString("Concluído");
+                                barraProgresso.setString("100%");
 
                                 labelStatus.setText(
                                         "Processamento finalizado com sucesso.");
@@ -470,42 +519,37 @@ public class TelaPrincipal extends JFrame {
                                 barraProgresso.setString("Concluído com erros");
 
                                 labelStatus.setText(
-                                        "Algumas lojas não foram processadas.");
+                                        "Processamento concluído com falhas.");
 
                             } else {
 
                                 barraProgresso.setValue(0);
-                                barraProgresso.setString("Falha no processamento");
+                                barraProgresso.setString("Falha");
 
                                 labelStatus.setText(
                                         "Nenhum PDF foi gerado.");
                             }
 
-                            areaMensagens.append(
-                                    "Processamento finalizado.\n");
+                            botaoAbrirPasta.setEnabled(
+                                    resultado.getSucessos() > 0);
 
                             areaMensagens.append(
-                                    "Sucessos: "
-                                            + resultado.getSucessos()
-                                            + "\n");
-
-                            areaMensagens.append(
-                                    "Erros: "
-                                            + resultado.getErros()
+                                    "Processamento finalizado.\n"
+                                            + "Sucessos: " + resultado.getSucessos()
+                                            + "\nErros: " + resultado.getErros()
                                             + "\n");
 
                         } catch (Exception e) {
 
-                            areaMensagens.append(
-                                    "Erro: " + e.getMessage() + "\n");
-
                             barraProgresso.setIndeterminate(false);
-
                             barraProgresso.setValue(0);
                             barraProgresso.setString("Erro");
 
                             labelStatus.setText(
                                     "Falha durante o processamento.");
+
+                            areaMensagens.append(
+                                    "Erro: " + e.getMessage() + "\n");
 
                         } finally {
 
