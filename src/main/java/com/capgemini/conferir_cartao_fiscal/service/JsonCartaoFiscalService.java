@@ -10,6 +10,8 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.capgemini.conferir_cartao_fiscal.util.InscricaoEstadualUtils;
+
 @Service
 public class JsonCartaoFiscalService {
 
@@ -48,11 +50,22 @@ public class JsonCartaoFiscalService {
                     "Sigla inválida para nome de arquivo.");
         }
 
+        String cnpjLimpo =
+                CnpjUtils.limpar(empresa.getCnpj());
+
+        if (cnpjLimpo == null
+                || !cnpjLimpo.matches("\\d{14}")) {
+
+            throw new IllegalArgumentException(
+                    "CNPJ inválido para geração do JSON.");
+        }
+
         Map<String, Object> dados = new LinkedHashMap<>();
 
         dados.put("nomeLoja", empresa.getSigla());
-        dados.put("cnpj", CnpjUtils.formatar(empresa.getCnpj()));
-        dados.put("inscricaoEstadual", empresa.getInscricaoEstadual());
+        dados.put("cnpj", cnpjLimpo);
+        dados.put("inscricaoEstadual", InscricaoEstadualUtils.limpar(
+                        empresa.getInscricaoEstadual()));
         dados.put("nomeEmpresarial", empresa.getNomeEmpresarial());
         dados.put("cep", empresa.getCep());
         dados.put("bairro", empresa.getBairro());

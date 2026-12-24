@@ -1,5 +1,6 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
+import com.capgemini.conferir_cartao_fiscal.util.InscricaoEstadualUtils;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
 import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 
@@ -52,6 +53,16 @@ public class JasperService {
                     "Pasta de destino não informada.");
         }
 
+        String cnpjLimpo =
+                CnpjUtils.limpar(empresa.getCnpj());
+
+        if (cnpjLimpo == null
+                || !cnpjLimpo.matches("\\d{14}")) {
+
+            throw new IllegalArgumentException(
+                    "CNPJ inválido para geração do PDF.");
+        }
+
         File arquivoRelatorio = new File(pathReports);
 
         if (!arquivoRelatorio.isFile()) {
@@ -66,8 +77,9 @@ public class JasperService {
         Map<String, Object> parametros = new HashMap<>();
 
         parametros.put("NOME_LOJA", empresa.getSigla());
-        parametros.put("CNPJ", CnpjUtils.formatar(empresa.getCnpj()));
-        parametros.put("INSCRICAO_ESTADUAL", empresa.getInscricaoEstadual());
+        parametros.put("CNPJ", cnpjLimpo);
+        parametros.put("INSCRICAO_ESTADUAL", InscricaoEstadualUtils.limpar(
+                        empresa.getInscricaoEstadual()));
         parametros.put("NOME_EMPRESARIAL", empresa.getNomeEmpresarial());
         parametros.put("CEP", empresa.getCep());
         parametros.put("BAIRRO", empresa.getBairro());
