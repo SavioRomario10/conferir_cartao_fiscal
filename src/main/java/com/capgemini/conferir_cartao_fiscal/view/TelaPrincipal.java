@@ -581,7 +581,7 @@ public class TelaPrincipal extends JFrame {
             return;
         }
 
-        File pasta = new File(caminho);
+        File pasta = new File(caminho, "pdfs");
 
         if (!pasta.exists() || !pasta.isDirectory()) {
 

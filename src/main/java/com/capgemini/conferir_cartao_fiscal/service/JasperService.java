@@ -24,7 +24,7 @@ import java.util.Map;
 @Service
 public class JasperService {
 
-    @Value("${app.pdfs}")
+    @Value("${app.saida}")
     private String pastaPdfPadrao;
 
     @Value("${app.report}")
@@ -97,7 +97,7 @@ public class JasperService {
                         parametros,
                         new JREmptyDataSource());
 
-        Path diretorio = Paths.get(pastaDestino);
+        Path diretorio = Paths.get(pastaDestino, "pdfs");
         Files.createDirectories(diretorio);
 
         String siglaSegura = empresa.getSigla()

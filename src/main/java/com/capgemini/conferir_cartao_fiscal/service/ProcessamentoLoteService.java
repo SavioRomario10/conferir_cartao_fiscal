@@ -29,8 +29,8 @@ public class ProcessamentoLoteService {
     @Value("${app.excel}")
     private String arquivoExcel;
 
-    @Value("${app.pdfs}")
-    private String pastaPdfPadrao;
+    @Value("${app.saida}")
+    private String pastaSaidaPadrao;
 
     private final EmpresaService empresaService;
     private final ExcelService excelService;
@@ -59,7 +59,7 @@ public class ProcessamentoLoteService {
     public ResultadoProcessamento executar() throws Exception {
         return processarLote(
                 arquivoExcel,
-                pastaPdfPadrao,
+                pastaSaidaPadrao,
                 false,
                 null);
     }
@@ -70,7 +70,7 @@ public class ProcessamentoLoteService {
 
         return processarLote(
                 caminhoExcel,
-                pastaPdfPadrao,
+                pastaSaidaPadrao,
                 false,
                 null);
     }

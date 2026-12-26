@@ -30,8 +30,8 @@ public class Inicializador implements CommandLineRunner {
     @Value("${app.excel}")
     private String excelPadrao;
 
-    @Value("${app.pdfs}")
-    private String pastaPdfPadrao;
+    @Value("${app.saida}")
+    private String pastaSaidaPadrao;
 
     private int codigoSaida = 0;
 
@@ -54,7 +54,7 @@ public class Inicializador implements CommandLineRunner {
         boolean modoAutomatico = false;
 
         String caminhoExcel = excelPadrao;
-        String pastaDestino = pastaPdfPadrao;
+        String pastaDestino = pastaSaidaPadrao;
 
         String dadosLoja = null;
         boolean excelInformado = false;

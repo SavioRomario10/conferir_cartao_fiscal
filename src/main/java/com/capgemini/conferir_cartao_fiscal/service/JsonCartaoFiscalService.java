@@ -77,7 +77,7 @@ public class JsonCartaoFiscalService {
         dados.put("codigoUf", empresa.getCodigoUf());
         dados.put("codigoMunicipio", empresa.getCodigoMunicipio());
 
-        Path diretorio = Path.of(pastaDestino);
+        Path diretorio = Path.of(pastaDestino, "txt");
         Files.createDirectories(diretorio);
 
         Path arquivo = diretorio.resolve(nomeSeguro + ".txt");

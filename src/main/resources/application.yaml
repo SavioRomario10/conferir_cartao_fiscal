@@ -6,6 +6,6 @@ spring:
 
 app:
   excel: entrada/lojas.xlsx
-  pdfs: pdfs
+  saida: saida
   logs: logs
   report: reports/empresa.jasper
