@@ -17,6 +17,8 @@ public class TelaPrincipal extends JFrame {
 
     private final ProcessamentoLoteService processamentoLoteService;
 
+    private final String pastaSaidaPadrao;
+
     private final JProgressBar barraProgresso =
             new JProgressBar();
 
@@ -27,7 +29,7 @@ public class TelaPrincipal extends JFrame {
             new JButton("Abrir PDFs");
 
     private final JRadioButton radioExcel =
-            new JRadioButton("Importar Excel");
+            new JRadioButton("Importar Excel/CSV");
 
     private final JRadioButton radioManual =
             new JRadioButton("Preenchimento manual", true);
@@ -60,10 +62,11 @@ public class TelaPrincipal extends JFrame {
             new JPanel(cardLayout);
 
     public TelaPrincipal(
-            ProcessamentoLoteService processamentoLoteService) {
+            ProcessamentoLoteService processamentoLoteService,
+            String pastaSaidaPadrao) {
 
-        this.processamentoLoteService =
-                processamentoLoteService;
+        this.processamentoLoteService = processamentoLoteService;
+        this.pastaSaidaPadrao = pastaSaidaPadrao;
 
         botaoAbrirPasta.setEnabled(false);
 
@@ -239,7 +242,7 @@ public class TelaPrincipal extends JFrame {
 
         painel.setBorder(
                 BorderFactory.createTitledBorder(
-                        "Selecionar planilha Excel"));
+                        "Selecionar planilha Excel ou CSV"));
 
         JButton botaoSelecionar =
                 new JButton("Procurar");
@@ -306,8 +309,14 @@ public class TelaPrincipal extends JFrame {
         JFileChooser chooser =
                 new JFileChooser();
 
+        chooser.setFileFilter(
+                new javax.swing.filechooser.FileNameExtensionFilter(
+                        "Planilhas Excel e CSV (*.xlsx, *.csv)",
+                        "xlsx",
+                        "csv"));
+
         chooser.setDialogTitle(
-                "Selecionar planilha Excel");
+                "Importar Excel/CSV");
 
         int resultado =
                 chooser.showOpenDialog(this);
@@ -343,20 +352,30 @@ public class TelaPrincipal extends JFrame {
 
             campoDestino.setText(
                     pasta.getAbsolutePath());
+
+            campoDestino.setBackground(Color.WHITE);
         }
     }
 
     private void iniciarProcessamento() {
 
-        String pastaDestino = campoDestino.getText().trim();
+        String destinoInformado = campoDestino.getText().trim();
 
-        if (pastaDestino.isBlank()) {
+        final String pastaDestino =
+                destinoInformado.isBlank()
+                        ? pastaSaidaPadrao
+                        : destinoInformado;
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Selecione a pasta de destino.");
+        // Exibe o destino utilizado no campo da interface
+        if (destinoInformado.isBlank()) {
 
-            return;
+            String caminhoCompleto =
+                    new File(pastaDestino)
+                            .getAbsolutePath();
+
+            campoDestino.setText(caminhoCompleto);
+            campoDestino.setBackground(
+                    new Color(235, 242, 250));
         }
 
         boolean modoExcel = radioExcel.isSelected();
@@ -386,23 +405,26 @@ public class TelaPrincipal extends JFrame {
             String inscricao = campoInscricao.getText().trim();
 
             if (sigla.isBlank()
+                    || cnpj == null
                     || cnpj.isBlank()
                     || inscricao.isBlank()) {
 
-                if (!CnpjUtils.valido(cnpj)) {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Preencha todos os dados da loja.",
+                        "Validação",
+                        JOptionPane.WARNING_MESSAGE);
 
-                    JOptionPane.showMessageDialog(
-                            this,
-                            "CNPJ inválido. Informe um CNPJ com 14 dígitos.",
-                            "Validação",
-                            JOptionPane.WARNING_MESSAGE);
+                return;
+            }
 
-                    return;
-                }
+            if (!CnpjUtils.valido(cnpj)) {
 
                 JOptionPane.showMessageDialog(
                         this,
-                        "Preencha todos os dados da loja.");
+                        "CNPJ inválido. Verifique os dados informados.",
+                        "Validação",
+                        JOptionPane.WARNING_MESSAGE);
 
                 return;
             }
@@ -573,12 +595,7 @@ public class TelaPrincipal extends JFrame {
         String caminho = campoDestino.getText().trim();
 
         if (caminho.isBlank()) {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Selecione uma pasta de destino.");
-
-            return;
+            caminho = pastaSaidaPadrao;
         }
 
         File pasta = new File(caminho, "pdfs");

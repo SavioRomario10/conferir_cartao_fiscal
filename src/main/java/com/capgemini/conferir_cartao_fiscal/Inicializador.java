@@ -68,13 +68,13 @@ public class Inicializador implements CommandLineRunner {
                 continue;
             }
 
-            if ("--excel".equalsIgnoreCase(argumento)) {
+            if ("--arquivo".equalsIgnoreCase(argumento)) {
 
                 if (i + 1 >= args.length
                         || args[i + 1].isBlank()
                         || args[i + 1].startsWith("--")) {
 
-                    log.error("Caminho do Excel não informado.");
+                    log.error("Caminho do arquivo não informado.");
                     codigoSaida = 2;
                     return;
                 }
@@ -123,7 +123,7 @@ public class Inicializador implements CommandLineRunner {
         if (dadosLoja != null && excelInformado) {
 
             log.error(
-                    "Utilize --excel ou --data, nunca os dois.");
+                    "Utilize --arquivo ou --data, nunca os dois.");
 
             codigoSaida = 2;
             return;
@@ -144,7 +144,7 @@ public class Inicializador implements CommandLineRunner {
             SwingUtilities.invokeLater(() -> {
 
                 TelaPrincipal tela =
-                        new TelaPrincipal(processamentoLoteService);
+                        new TelaPrincipal(processamentoLoteService, pastaSaidaPadrao);
                 tela.setVisible(true);
 
             });

@@ -38,6 +38,7 @@ public class ProcessamentoLoteService {
     private final RelatorioProcessamentoService relatorioService;
     private final JsonCartaoFiscalService jsonCartaoFiscalService;
     private final Validator validator;
+    private final CsvService csvService;
 
     public ProcessamentoLoteService(
             EmpresaService empresaService,
@@ -45,7 +46,8 @@ public class ProcessamentoLoteService {
             JasperService jasperService,
             RelatorioProcessamentoService relatorioService,
             JsonCartaoFiscalService jsonCartaoFiscalService,
-            Validator validator) {
+            Validator validator,
+            CsvService csvService) {
 
         this.empresaService = empresaService;
         this.excelService = excelService;
@@ -53,6 +55,7 @@ public class ProcessamentoLoteService {
         this.relatorioService = relatorioService;
         this.jsonCartaoFiscalService = jsonCartaoFiscalService;
         this.validator = validator;
+        this.csvService = csvService;
     }
 
     // Execução padrão
@@ -165,7 +168,22 @@ public class ProcessamentoLoteService {
 
         try {
 
-            lojas = excelService.lerPlanilha(caminhoExcel);
+            String caminhoNormalizado =
+                    caminhoExcel.toLowerCase(java.util.Locale.ROOT);
+
+            if (caminhoNormalizado.endsWith(".csv")) {
+
+                lojas = csvService.lerArquivo(caminhoExcel);
+
+            } else if (caminhoNormalizado.endsWith(".xlsx")) {
+
+                lojas = excelService.lerPlanilha(caminhoExcel);
+
+            } else {
+
+                throw new IllegalArgumentException(
+                        "Formato não suportado. Utilize .xlsx ou .csv.");
+            }
 
             if (lojas == null || lojas.isEmpty()) {
                 throw new IllegalArgumentException(
