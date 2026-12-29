@@ -6,6 +6,9 @@ import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ProgressoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
 
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,11 +17,9 @@ import org.springframework.stereotype.Service;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.function.Consumer;
-
-import jakarta.validation.Validator;
-import jakarta.validation.ConstraintViolation;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 
 @Service
 public class ProcessamentoLoteService {
@@ -39,6 +40,7 @@ public class ProcessamentoLoteService {
     private final JsonCartaoFiscalService jsonCartaoFiscalService;
     private final Validator validator;
     private final CsvService csvService;
+    private final BloqueioLojaService bloqueioLojaService;
 
     public ProcessamentoLoteService(
             EmpresaService empresaService,
@@ -47,7 +49,8 @@ public class ProcessamentoLoteService {
             RelatorioProcessamentoService relatorioService,
             JsonCartaoFiscalService jsonCartaoFiscalService,
             Validator validator,
-            CsvService csvService) {
+            CsvService csvService,
+            BloqueioLojaService bloqueioLojaService) {
 
         this.empresaService = empresaService;
         this.excelService = excelService;
@@ -56,10 +59,12 @@ public class ProcessamentoLoteService {
         this.jsonCartaoFiscalService = jsonCartaoFiscalService;
         this.validator = validator;
         this.csvService = csvService;
+        this.bloqueioLojaService = bloqueioLojaService;
     }
 
     // Execução padrão
     public ResultadoProcessamento executar() throws Exception {
+
         return processarLote(
                 arquivoExcel,
                 pastaSaidaPadrao,
@@ -67,24 +72,24 @@ public class ProcessamentoLoteService {
                 null);
     }
 
-    // Excel personalizado
-    public ResultadoProcessamento executar(String caminhoExcel)
+    // Arquivo personalizado
+    public ResultadoProcessamento executar(String caminhoArquivo)
             throws Exception {
 
         return processarLote(
-                caminhoExcel,
+                caminhoArquivo,
                 pastaSaidaPadrao,
                 false,
                 null);
     }
 
-    // Excel e destino personalizados
+    // Arquivo e destino personalizados
     public ResultadoProcessamento executar(
-            String caminhoExcel,
+            String caminhoArquivo,
             String pastaDestino) throws Exception {
 
         return processarLote(
-                caminhoExcel,
+                caminhoArquivo,
                 pastaDestino,
                 false,
                 null);
@@ -92,26 +97,26 @@ public class ProcessamentoLoteService {
 
     // Modo automático: PDF + JSON
     public ResultadoProcessamento executar(
-            String caminhoExcel,
+            String caminhoArquivo,
             String pastaDestino,
             boolean gerarJson) throws Exception {
 
         return processarLote(
-                caminhoExcel,
+                caminhoArquivo,
                 pastaDestino,
                 gerarJson,
                 null);
     }
 
-    // Excel com callback de progresso
+    // Arquivo com callback de progresso
     public ResultadoProcessamento executar(
-            String caminhoExcel,
+            String caminhoArquivo,
             String pastaDestino,
             Consumer<ProgressoProcessamento> callback)
             throws Exception {
 
         return processarLote(
-                caminhoExcel,
+                caminhoArquivo,
                 pastaDestino,
                 false,
                 callback);
@@ -143,7 +148,7 @@ public class ProcessamentoLoteService {
                 callback);
     }
 
-    //Processamento com CSV
+    // Dados diretos com opção de JSON
     public ResultadoProcessamento executar(
             List<LojaExcel> lojas,
             String pastaDestino,
@@ -156,9 +161,9 @@ public class ProcessamentoLoteService {
                 null);
     }
 
-    // Leitura do Excel
+    // Leitura de Excel ou CSV
     private ResultadoProcessamento processarLote(
-            String caminhoExcel,
+            String caminhoArquivo,
             String pastaDestino,
             boolean gerarJson,
             Consumer<ProgressoProcessamento> callback)
@@ -169,15 +174,15 @@ public class ProcessamentoLoteService {
         try {
 
             String caminhoNormalizado =
-                    caminhoExcel.toLowerCase(java.util.Locale.ROOT);
+                    caminhoArquivo.toLowerCase(Locale.ROOT);
 
             if (caminhoNormalizado.endsWith(".csv")) {
 
-                lojas = csvService.lerArquivo(caminhoExcel);
+                lojas = csvService.lerArquivo(caminhoArquivo);
 
             } else if (caminhoNormalizado.endsWith(".xlsx")) {
 
-                lojas = excelService.lerPlanilha(caminhoExcel);
+                lojas = excelService.lerPlanilha(caminhoArquivo);
 
             } else {
 
@@ -186,22 +191,23 @@ public class ProcessamentoLoteService {
             }
 
             if (lojas == null || lojas.isEmpty()) {
+
                 throw new IllegalArgumentException(
-                        "A planilha não possui lojas para processamento.");
+                        "O arquivo não possui lojas para processamento.");
             }
 
         } catch (Exception e) {
 
             log.error(
-                    "Erro ao ler ou validar a planilha: {}",
-                    caminhoExcel, e);
+                    "Erro ao ler ou validar o arquivo: {}",
+                    caminhoArquivo,
+                    e);
 
             throw new PlanilhaInvalidaException(
-                    "Planilha inválida: " + e.getMessage(), e);
+                    "Arquivo inválido: " + e.getMessage(),
+                    e);
         }
 
-
-        // Processa as lojas apenas uma vez
         return processarLojas(
                 lojas,
                 pastaDestino,
@@ -218,11 +224,13 @@ public class ProcessamentoLoteService {
             throws Exception {
 
         if (lojas == null || lojas.isEmpty()) {
+
             throw new IllegalArgumentException(
                     "Nenhuma loja informada para processamento.");
         }
 
         if (pastaDestino == null || pastaDestino.isBlank()) {
+
             throw new IllegalArgumentException(
                     "Pasta de destino não informada.");
         }
@@ -246,7 +254,7 @@ public class ProcessamentoLoteService {
                 lojas.size());
 
         log.info(
-                "Pasta de saída dos PDFs: {}",
+                "Diretório principal de saída: {}",
                 diretorioSaida.toAbsolutePath());
 
         relatorioService.iniciarProcessamento();
@@ -256,91 +264,176 @@ public class ProcessamentoLoteService {
             boolean sucessoLoja = false;
             String mensagem = "";
 
-            try {
+            Path arquivoPdf = null;
+            Path arquivoTxt = null;
 
-                Set<ConstraintViolation<LojaExcel>> violacoes =
-                        validator.validate(loja);
+            boolean erroRegistrado = false;
 
-                if (!violacoes.isEmpty()) {
+            try (BloqueioLojaService.BloqueioLoja bloqueio =
+                         bloqueioLojaService.adquirirBloqueio(
+                                 loja.getSigla(),
+                                 pastaDestino)) {
 
-                    String mensagemValidacao =
-                            violacoes.iterator()
-                                    .next()
-                                    .getMessage();
+                try {
 
-                    throw new IllegalArgumentException(
-                            mensagemValidacao);
-                }
+                    // Localiza os arquivos da loja
+                    arquivoPdf = obterArquivoLoja(
+                            diretorioSaida,
+                            "pdfs",
+                            loja.getSigla(),
+                            ".pdf");
 
-                if (loja.getSigla() == null
-                        || loja.getSigla().isBlank()) {
+                    arquivoTxt = obterArquivoLoja(
+                            diretorioSaida,
+                            "txt",
+                            loja.getSigla(),
+                            ".txt");
 
-                    throw new IllegalArgumentException(
-                            "Sigla da loja não informada.");
-                }
+                    // Remove arquivos antigos antes do processamento
+                    removerArquivosLoja(
+                            arquivoPdf,
+                            arquivoTxt,
+                            gerarJson);
 
-                if (loja.getInscricaoEstadual() == null
-                        || loja.getInscricaoEstadual().isBlank()) {
+                    // Validação com Hibernate Validator
+                    Set<ConstraintViolation<LojaExcel>> violacoes =
+                            validator.validate(loja);
 
-                    throw new IllegalArgumentException(
-                            "Inscrição estadual não informada.");
-                }
+                    if (!violacoes.isEmpty()) {
 
-                Empresa empresa =
-                        empresaService.montarEmpresa(loja);
+                        String mensagemValidacao =
+                                violacoes.iterator()
+                                        .next()
+                                        .getMessage();
 
-                log.info(
-                        "Gerando PDF da loja {}",
-                        empresa.getSigla());
+                        throw new IllegalArgumentException(
+                                mensagemValidacao);
+                    }
 
-                String arquivoPdf =
-                        jasperService.gerarPdf(
-                                empresa,
-                                pastaDestino);
+                    // Validação dos campos obrigatórios
+                    if (loja.getSigla() == null
+                            || loja.getSigla().isBlank()) {
 
-                if (gerarJson) {
+                        throw new IllegalArgumentException(
+                                "Sigla da loja não informada.");
+                    }
 
-                    String arquivoTxt =
-                            jsonCartaoFiscalService.gerarTxt(
+                    if (loja.getInscricaoEstadual() == null
+                            || loja.getInscricaoEstadual().isBlank()) {
+
+                        throw new IllegalArgumentException(
+                                "Inscrição estadual não informada.");
+                    }
+
+                    // Consulta os dados da empresa
+                    Empresa empresa =
+                            empresaService.montarEmpresa(loja);
+
+                    log.info(
+                            "Gerando PDF da loja {}",
+                            empresa.getSigla());
+
+                    // Gera PDF
+                    String caminhoPdfGerado =
+                            jasperService.gerarPdf(
                                     empresa,
                                     pastaDestino);
 
-                    log.info(
-                            "JSON da loja {} gerado: {}",
+                    // Gera JSON somente no modo automático
+                    if (gerarJson) {
+
+                        String caminhoTxtGerado =
+                                jsonCartaoFiscalService.gerarTxt(
+                                        empresa,
+                                        pastaDestino);
+
+                        log.info(
+                                "JSON da loja {} gerado: {}",
+                                empresa.getSigla(),
+                                caminhoTxtGerado);
+                    }
+
+                    // Registra sucesso
+                    relatorioService.registrarSucesso(
                             empresa.getSigla(),
-                            arquivoTxt);
+                            empresa.getOrigemConsulta());
+
+                    sucesso++;
+
+                    sucessoLoja = true;
+                    mensagem = "PDF gerado com sucesso.";
+
+                    log.info(
+                            "PDF gerado com sucesso: {}",
+                            caminhoPdfGerado);
+
+                } catch (Exception e) {
+
+                    log.error(
+                            "Erro ao processar loja {}",
+                            loja.getSigla(),
+                            e);
+
+                    // Limpeza enquanto o bloqueio ainda está ativo
+                    try {
+
+                        if (arquivoPdf != null) {
+                            Files.deleteIfExists(arquivoPdf);
+                        }
+
+                        if (gerarJson && arquivoTxt != null) {
+                            Files.deleteIfExists(arquivoTxt);
+                        }
+
+                    } catch (Exception erroLimpeza) {
+
+                        log.error(
+                                "Falha ao limpar arquivos da loja {}",
+                                loja.getSigla(),
+                                erroLimpeza);
+                    }
+
+                    erro++;
+                    mensagem = e.getMessage();
+
+                    // Marca antes de registrar para evitar duplicidade
+                    erroRegistrado = true;
+
+                    relatorioService.registrarErro(
+                            loja.getSigla(),
+                            e);
                 }
-
-                sucesso++;
-
-                relatorioService.registrarSucesso(
-                        empresa.getSigla(),
-                        empresa.getOrigemConsulta());
-
-                log.info(
-                        "PDF gerado com sucesso: {}",
-                        arquivoPdf);
-
-                sucessoLoja = true;
-                mensagem = "PDF gerado com sucesso.";
 
             } catch (Exception e) {
 
-                erro++;
+                // Falha na aquisição/liberação do bloqueio
+                // ou no registro do erro interno.
+                if (!erroRegistrado && !sucessoLoja) {
 
-                log.error(
-                        "Erro ao processar loja {}",
-                        loja.getSigla(),
-                        e);
+                    erro++;
+                    mensagem = e.getMessage();
 
-                relatorioService.registrarErro(
-                        loja.getSigla(),
-                        e);
+                    log.error(
+                            "Falha no bloqueio ou processamento da loja {}",
+                            loja.getSigla(),
+                            e);
 
-                mensagem = e.getMessage();
+                    erroRegistrado = true;
+
+                    relatorioService.registrarErro(
+                            loja.getSigla(),
+                            e);
+
+                } else {
+
+                    log.error(
+                            "Falha adicional após o processamento da loja {}",
+                            loja.getSigla(),
+                            e);
+                }
             }
 
-            // Notificação do progresso
+            // Atualiza o progresso
             if (callback != null) {
 
                 ProgressoProcessamento progresso =
@@ -369,5 +462,48 @@ public class ProcessamentoLoteService {
         return new ResultadoProcessamento(
                 erro,
                 sucesso);
+    }
+
+    // Localiza arquivos de uma loja
+    private Path obterArquivoLoja(
+            Path diretorioSaida,
+            String subpasta,
+            String sigla,
+            String extensao) {
+
+        if (sigla == null || sigla.isBlank()) {
+
+            throw new IllegalArgumentException(
+                    "Sigla da loja não informada.");
+        }
+
+        String nomeSeguro = sigla
+                .replaceAll("[\\\\/:*?\"<>|]", "-")
+                .trim();
+
+        if (nomeSeguro.isBlank()
+                || nomeSeguro.equals(".")
+                || nomeSeguro.equals("..")) {
+
+            throw new IllegalArgumentException(
+                    "Sigla inválida para nome de arquivo.");
+        }
+
+        return diretorioSaida
+                .resolve(subpasta)
+                .resolve(nomeSeguro + extensao);
+    }
+
+    // Remove arquivos antigos da loja
+    private void removerArquivosLoja(
+            Path arquivoPdf,
+            Path arquivoTxt,
+            boolean gerarJson) throws Exception {
+
+        Files.deleteIfExists(arquivoPdf);
+
+        if (gerarJson) {
+            Files.deleteIfExists(arquivoTxt);
+        }
     }
 }

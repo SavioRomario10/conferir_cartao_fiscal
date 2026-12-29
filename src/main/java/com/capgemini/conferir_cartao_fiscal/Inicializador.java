@@ -135,8 +135,7 @@ public class Inicializador implements CommandLineRunner {
 
             if (GraphicsEnvironment.isHeadless()) {
 
-                log.info(
-                        "Ambiente sem suporte gráfico. Interface não será iniciada.");
+                log.info("Ambiente sem suporte gráfico. Interface não será iniciada.");
 
                 return;
             }
@@ -156,8 +155,17 @@ public class Inicializador implements CommandLineRunner {
 
             log.info("Iniciando processamento automático.");
 
-            log.info("Excel: {}", caminhoExcel);
-            log.info("Destino dos PDFs: {}", pastaDestino);
+            if (dadosLoja != null) {
+
+                log.info("Tipo de entrada: DADOS DIRETOS (--data)");
+
+            } else {
+
+                log.info("Tipo de entrada: ARQUIVO (--arquivo)");
+                log.info("Arquivo de entrada: {}", caminhoExcel);
+            }
+
+            log.info("Diretório de saída: {}", pastaDestino);
 
             ResultadoProcessamento resultado;
 
