@@ -1,8 +1,9 @@
 package com.capgemini.conferir_cartao_fiscal.service;
 
-import com.capgemini.conferir_cartao_fiscal.util.InscricaoEstadualUtils;
 import com.capgemini.conferir_cartao_fiscal.model.Empresa;
+import com.capgemini.conferir_cartao_fiscal.util.CaminhoAplicacaoUtils;
 import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
+import com.capgemini.conferir_cartao_fiscal.util.InscricaoEstadualUtils;
 
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -17,7 +18,6 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,13 +25,16 @@ import java.util.Map;
 public class JasperService {
 
     @Value("${app.saida}")
-    private String pastaPdfPadrao;
+    private String pastaSaidaPadrao;
 
     @Value("${app.report}")
     private String pathReports;
 
+    @Value("${app.base-dir:.}")
+    private String diretorioBaseConfigurado;
+
     public String gerarPdf(Empresa empresa) throws Exception {
-        return gerarPdf(empresa, pastaPdfPadrao);
+        return gerarPdf(empresa, pastaSaidaPadrao);
     }
 
     public String gerarPdf(Empresa empresa, String pastaDestino)
@@ -63,7 +66,19 @@ public class JasperService {
                     "CNPJ inválido para geração do PDF.");
         }
 
-        File arquivoRelatorio = new File(pathReports);
+        // Diretório-base configurado para a aplicação.
+        Path diretorioBase =
+                Path.of(diretorioBaseConfigurado)
+                        .toAbsolutePath()
+                        .normalize();
+
+        // Resolve o caminho externo do relatório Jasper.
+        Path caminhoRelatorio =
+                CaminhoAplicacaoUtils.resolver(
+                        diretorioBase,
+                        pathReports);
+
+        File arquivoRelatorio = caminhoRelatorio.toFile();
 
         if (!arquivoRelatorio.isFile()) {
             throw new IllegalStateException(
@@ -78,7 +93,9 @@ public class JasperService {
 
         parametros.put("NOME_LOJA", empresa.getSigla());
         parametros.put("CNPJ", cnpjLimpo);
-        parametros.put("INSCRICAO_ESTADUAL", InscricaoEstadualUtils.limpar(
+        parametros.put(
+                "INSCRICAO_ESTADUAL",
+                InscricaoEstadualUtils.limpar(
                         empresa.getInscricaoEstadual()));
         parametros.put("NOME_EMPRESARIAL", empresa.getNomeEmpresarial());
         parametros.put("CEP", empresa.getCep());
@@ -97,7 +114,14 @@ public class JasperService {
                         parametros,
                         new JREmptyDataSource());
 
-        Path diretorio = Paths.get(pastaDestino, "pdfs");
+        // Resolve a pasta de destino.
+        Path pastaSaida =
+                CaminhoAplicacaoUtils.resolver(
+                        diretorioBase,
+                        pastaDestino);
+
+        Path diretorio = pastaSaida.resolve("pdfs");
+
         Files.createDirectories(diretorio);
 
         String siglaSegura = empresa.getSigla()

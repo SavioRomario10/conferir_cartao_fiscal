@@ -1,12 +1,12 @@
 package com.capgemini.conferir_cartao_fiscal;
 
 import com.capgemini.conferir_cartao_fiscal.exception.PlanilhaInvalidaException;
+import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.service.ProcessamentoLoteService;
-
+import com.capgemini.conferir_cartao_fiscal.util.CaminhoAplicacaoUtils;
+import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 import com.capgemini.conferir_cartao_fiscal.view.TelaPrincipal;
-import javax.swing.SwingUtilities;
-import java.awt.GraphicsEnvironment;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,9 +14,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
-import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
-
+import javax.swing.SwingUtilities;
+import java.awt.GraphicsEnvironment;
+import java.nio.file.Path;
 import java.util.List;
 
 @Component
@@ -32,6 +32,9 @@ public class Inicializador implements CommandLineRunner {
 
     @Value("${app.saida}")
     private String pastaSaidaPadrao;
+
+    @Value("${app.base-dir:.}")
+    private String diretorioBaseConfigurado;
 
     private int codigoSaida = 0;
 
@@ -49,15 +52,14 @@ public class Inicializador implements CommandLineRunner {
     public void run(String... args) {
 
         codigoSaida = 0;
-        boolean gerarJson = false;
 
         boolean modoAutomatico = false;
 
-        String caminhoExcel = excelPadrao;
+        String caminhoArquivo = excelPadrao;
         String pastaDestino = pastaSaidaPadrao;
 
         String dadosLoja = null;
-        boolean excelInformado = false;
+        boolean arquivoInformado = false;
 
         for (int i = 0; i < args.length; i++) {
 
@@ -79,9 +81,8 @@ public class Inicializador implements CommandLineRunner {
                     return;
                 }
 
-                caminhoExcel = args[++i];
-
-                excelInformado = true;
+                caminhoArquivo = args[++i];
+                arquivoInformado = true;
                 continue;
             }
 
@@ -120,7 +121,7 @@ public class Inicializador implements CommandLineRunner {
             return;
         }
 
-        if (dadosLoja != null && excelInformado) {
+        if (dadosLoja != null && arquivoInformado) {
 
             log.error(
                     "Utilize --arquivo ou --data, nunca os dois.");
@@ -129,29 +130,53 @@ public class Inicializador implements CommandLineRunner {
             return;
         }
 
-        if (!modoAutomatico) {
+        try {
 
-            log.info("Modo manual selecionado.");
+            Path diretorioBase =
+                    Path.of(diretorioBaseConfigurado)
+                            .toAbsolutePath()
+                            .normalize();
 
-            if (GraphicsEnvironment.isHeadless()) {
+            caminhoArquivo =
+                    CaminhoAplicacaoUtils.resolver(
+                                    diretorioBase,
+                                    caminhoArquivo)
+                            .toString();
 
-                log.info("Ambiente sem suporte gráfico. Interface não será iniciada.");
+            pastaDestino =
+                    CaminhoAplicacaoUtils.resolver(
+                                    diretorioBase,
+                                    pastaDestino)
+                            .toString();
+
+            log.info("Diretório-base da aplicação: {}", diretorioBase);
+
+            if (!modoAutomatico) {
+
+                log.info("Modo manual selecionado.");
+
+                if (GraphicsEnvironment.isHeadless()) {
+
+                    log.info(
+                            "Ambiente sem suporte gráfico. Interface não será iniciada.");
+
+                    return;
+                }
+
+                String pastaDestinoManual = pastaDestino;
+
+                SwingUtilities.invokeLater(() -> {
+
+                    TelaPrincipal tela =
+                            new TelaPrincipal(
+                                    processamentoLoteService,
+                                    pastaDestinoManual);
+
+                    tela.setVisible(true);
+                });
 
                 return;
             }
-
-            SwingUtilities.invokeLater(() -> {
-
-                TelaPrincipal tela =
-                        new TelaPrincipal(processamentoLoteService, pastaSaidaPadrao);
-                tela.setVisible(true);
-
-            });
-
-            return;
-        }
-
-        try {
 
             log.info("Iniciando processamento automático.");
 
@@ -162,7 +187,7 @@ public class Inicializador implements CommandLineRunner {
             } else {
 
                 log.info("Tipo de entrada: ARQUIVO (--arquivo)");
-                log.info("Arquivo de entrada: {}", caminhoExcel);
+                log.info("Arquivo de entrada: {}", caminhoArquivo);
             }
 
             log.info("Diretório de saída: {}", pastaDestino);
@@ -217,7 +242,7 @@ public class Inicializador implements CommandLineRunner {
 
                 resultado =
                         processamentoLoteService.executar(
-                                caminhoExcel,
+                                caminhoArquivo,
                                 pastaDestino,
                                 true);
             }
@@ -246,7 +271,7 @@ public class Inicializador implements CommandLineRunner {
             codigoSaida = 2;
 
             log.error(
-                    "Falha na leitura ou validação da planilha.",
+                    "Falha na leitura ou validação do arquivo de entrada.",
                     e);
 
         } catch (Exception e) {

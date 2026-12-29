@@ -2,7 +2,19 @@
 
 <configuration>
 
-    <!-- Saída no console -->
+    <!-- Diretório-base da aplicação -->
+    <springProperty
+            scope="context"
+            name="APP_BASE_DIR"
+            source="app.base-dir"
+            defaultValue="."/>
+
+    <!-- Diretório dos logs -->
+    <property
+            name="LOG_DIR"
+            value="${APP_BASE_DIR}/logs"/>
+
+    <!-- Console -->
     <appender name="CONSOLE"
               class="ch.qos.logback.core.ConsoleAppender">
 
@@ -17,12 +29,14 @@
     <appender name="FILE"
               class="ch.qos.logback.core.rolling.RollingFileAppender">
 
-        logs/processamento.log
+        <!-- Arquivo ativo -->
+        <file>${LOG_DIR}/processamento.log</file>
 
+        <!-- Rotação diária -->
         <rollingPolicy
                 class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
 
-            <fileNamePattern>logs/processamento.%d{yyyy-MM-dd}.log</fileNamePattern>
+            <fileNamePattern>${LOG_DIR}/processamento.%d{yyyy-MM-dd}.log</fileNamePattern>
 
             <maxHistory>30</maxHistory>
 
@@ -35,6 +49,7 @@
 
     </appender>
 
+    <!-- Configuração principal -->
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="FILE"/>
