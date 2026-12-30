@@ -1,23 +1,15 @@
 package com.capgemini.conferir_cartao_fiscal.util;
 
+import com.capgemini.conferir_cartao_fiscal.Application;
+import org.springframework.boot.system.ApplicationHome;
+
 import java.nio.file.Path;
 
 public final class CaminhoAplicacaoUtils {
 
     private CaminhoAplicacaoUtils() {
-        // Impede a instanciação da classe utilitária.
     }
 
-    /**
-     * Resolve um caminho a partir do diretório-base da aplicação.
-     *
-     * Caminhos absolutos são preservados.
-     * Caminhos relativos são resolvidos a partir do diretório-base.
-     *
-     * @param diretorioBase diretório-base da aplicação
-     * @param caminhoInformado caminho relativo ou absoluto
-     * @return caminho absoluto normalizado
-     */
     public static Path resolver(
             Path diretorioBase,
             String caminhoInformado) {
@@ -45,5 +37,39 @@ public final class CaminhoAplicacaoUtils {
                 .normalize()
                 .resolve(caminho)
                 .normalize();
+    }
+
+    public static Path obterDiretorioBase(String baseDirConfigurado) {
+
+        // Preserva uma configuração explícita.
+        if (baseDirConfigurado != null
+                && !baseDirConfigurado.isBlank()
+                && !baseDirConfigurado.equals(".")) {
+
+            return Path.of(baseDirConfigurado)
+                    .toAbsolutePath()
+                    .normalize();
+        }
+
+        // Identifica a pasta da aplicação.
+        ApplicationHome home =
+                new ApplicationHome(Application.class);
+
+        Path diretorioBase =
+                home.getDir()
+                        .toPath()
+                        .toAbsolutePath()
+                        .normalize();
+
+        // Durante o desenvolvimento, o JAR fica em target.
+        if (diretorioBase.getFileName() != null
+                && diretorioBase.getFileName()
+                .toString()
+                .equalsIgnoreCase("target")) {
+
+            diretorioBase = diretorioBase.getParent();
+        }
+
+        return diretorioBase;
     }
 }

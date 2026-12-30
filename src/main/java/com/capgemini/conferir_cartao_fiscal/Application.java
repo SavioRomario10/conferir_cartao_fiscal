@@ -4,7 +4,8 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ConfigurableApplicationContext;
 
-import java.net.URI;
+import com.capgemini.conferir_cartao_fiscal.util.CaminhoAplicacaoUtils;
+
 import java.nio.file.Path;
 import java.util.Arrays;
 
@@ -45,23 +46,6 @@ public class Application {
 
     private static void configurarDiretorioBase() {
 
-        // Diagnóstico temporário
-        System.out.println(
-                "[DIAGNOSTICO] sun.java.command = "
-                        + System.getProperty("sun.java.command"));
-
-        System.out.println(
-                "[DIAGNOSTICO] user.dir = "
-                        + System.getProperty("user.dir"));
-
-        System.out.println(
-                "[DIAGNOSTICO] CodeSource = "
-                        + Application.class
-                        .getProtectionDomain()
-                        .getCodeSource()
-                        .getLocation());
-
-        // Preserva a configuração explícita
         String baseConfigurada =
                 System.getProperty("app.base-dir");
 
@@ -72,47 +56,9 @@ public class Application {
 
         try {
 
-            URI localizacao =
-                    Application.class
-                            .getProtectionDomain()
-                            .getCodeSource()
-                            .getLocation()
-                            .toURI();
-
-            Path caminhoAplicacao =
-                    Path.of(localizacao)
-                            .toAbsolutePath()
-                            .normalize();
-
-            Path diretorioBase;
-
-            if (caminhoAplicacao.toString()
-                    .toLowerCase()
-                    .endsWith(".jar")) {
-
-                diretorioBase = caminhoAplicacao.getParent();
-
-                if (diretorioBase != null
-                        && diretorioBase.getFileName() != null
-                        && diretorioBase.getFileName()
-                        .toString()
-                        .equalsIgnoreCase("target")) {
-
-                    diretorioBase = diretorioBase.getParent();
-                }
-
-            } else {
-
-                diretorioBase =
-                        Path.of("")
-                                .toAbsolutePath()
-                                .normalize();
-            }
-
-            if (diretorioBase == null) {
-                throw new IllegalStateException(
-                        "Não foi possível identificar o diretório-base.");
-            }
+            Path diretorioBase =
+                    CaminhoAplicacaoUtils.obterDiretorioBase(
+                            baseConfigurada);
 
             System.setProperty(
                     "app.base-dir",

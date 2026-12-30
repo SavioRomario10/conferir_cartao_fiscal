@@ -66,11 +66,10 @@ public class JasperService {
                     "CNPJ inválido para geração do PDF.");
         }
 
-        // Diretório-base configurado para a aplicação.
+        // Diretório-base real da aplicação (pasta onde o .jar está ou caminho explícito)
         Path diretorioBase =
-                Path.of(diretorioBaseConfigurado)
-                        .toAbsolutePath()
-                        .normalize();
+                CaminhoAplicacaoUtils.obterDiretorioBase(
+                        diretorioBaseConfigurado);
 
         // Resolve o caminho externo do relatório Jasper.
         Path caminhoRelatorio =
