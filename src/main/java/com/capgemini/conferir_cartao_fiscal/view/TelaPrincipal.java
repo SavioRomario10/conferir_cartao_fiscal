@@ -1,22 +1,22 @@
 package com.capgemini.conferir_cartao_fiscal.view;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-import java.io.File;
-
-import com.capgemini.conferir_cartao_fiscal.model.dto.ProgressoProcessamento;
-import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 import com.capgemini.conferir_cartao_fiscal.model.dto.LojaExcel;
+import com.capgemini.conferir_cartao_fiscal.model.dto.ProgressoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.model.dto.ResultadoProcessamento;
 import com.capgemini.conferir_cartao_fiscal.service.ProcessamentoLoteService;
+import com.capgemini.conferir_cartao_fiscal.util.CnpjUtils;
 
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import java.awt.*;
+import java.io.File;
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 
 public class TelaPrincipal extends JFrame {
 
     private final ProcessamentoLoteService processamentoLoteService;
-
     private final String pastaSaidaPadrao;
 
     private final JProgressBar barraProgresso =
@@ -27,6 +27,12 @@ public class TelaPrincipal extends JFrame {
 
     private final JButton botaoAbrirPasta =
             new JButton("Abrir PDFs");
+
+    private final JButton botaoNovaConsulta =
+            new JButton("Nova Consulta");
+
+    private final JButton botaoProcessar =
+            new JButton("Gerar PDFs");
 
     private final JRadioButton radioExcel =
             new JRadioButton("Importar Excel/CSV");
@@ -52,14 +58,13 @@ public class TelaPrincipal extends JFrame {
     private final JTextArea areaMensagens =
             new JTextArea(7, 40);
 
-    private final JButton botaoProcessar =
-            new JButton("Gerar PDFs");
-
     private final CardLayout cardLayout =
             new CardLayout();
 
     private final JPanel painelEntrada =
             new JPanel(cardLayout);
+
+    private boolean processamentoEmAndamento = false;
 
     public TelaPrincipal(
             ProcessamentoLoteService processamentoLoteService,
@@ -76,42 +81,34 @@ public class TelaPrincipal extends JFrame {
                 getClass().getResource("/icons/capgemini.png");
 
         if (urlIcone != null) {
-
             ImageIcon icone = new ImageIcon(urlIcone);
-
             setIconImage(icone.getImage());
         }
 
         setSize(610, 490);
         setResizable(false);
         setLocationRelativeTo(null);
-
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel painelPrincipal =
                 new JPanel(new BorderLayout(10, 10));
 
         painelPrincipal.setBorder(
-                new EmptyBorder(10, 10,10, 10));
+                new EmptyBorder(10, 10, 10, 10));
 
+        // Opções de entrada
         JPanel painelOpcoes =
                 new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         ButtonGroup grupo = new ButtonGroup();
-
         grupo.add(radioExcel);
         grupo.add(radioManual);
 
         painelOpcoes.add(radioManual);
         painelOpcoes.add(radioExcel);
 
-        painelEntrada.add(
-                criarPainelExcel(),
-                "EXCEL");
-
-        painelEntrada.add(
-                criarPainelManual(),
-                "MANUAL");
+        painelEntrada.add(criarPainelExcel(), "EXCEL");
+        painelEntrada.add(criarPainelManual(), "MANUAL");
 
         cardLayout.show(painelEntrada, "MANUAL");
 
@@ -132,6 +129,7 @@ public class TelaPrincipal extends JFrame {
                 painelEntrada,
                 BorderLayout.CENTER);
 
+        // Pasta de destino
         JPanel painelDestino =
                 new JPanel(new BorderLayout(5, 5));
 
@@ -168,6 +166,7 @@ public class TelaPrincipal extends JFrame {
                 painelCentro,
                 BorderLayout.NORTH);
 
+        // Mensagens
         areaMensagens.setEditable(false);
 
         JScrollPane scroll =
@@ -183,22 +182,35 @@ public class TelaPrincipal extends JFrame {
 
         // Botões inferiores
         JPanel painelInferior =
+                new JPanel(new BorderLayout());
+
+        JPanel painelBotoesEsquerda =
+                new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        painelBotoesEsquerda.add(botaoNovaConsulta);
+
+        JPanel painelBotoesDireita =
                 new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
-        painelInferior.add(botaoAbrirPasta);
-        painelInferior.add(botaoProcessar);
+        painelBotoesDireita.add(botaoAbrirPasta);
+        painelBotoesDireita.add(botaoProcessar);
 
-// Configuração da barra de progresso
+        painelInferior.add(
+                painelBotoesEsquerda,
+                BorderLayout.WEST);
+
+        painelInferior.add(
+                painelBotoesDireita,
+                BorderLayout.EAST);
+
+        // Barra de progresso
         barraProgresso.setStringPainted(true);
         barraProgresso.setString("Aguardando");
         barraProgresso.setMinimum(0);
         barraProgresso.setMaximum(100);
+        barraProgresso.setValue(0);
 
-// Evento para abrir a pasta
-        botaoAbrirPasta.addActionListener(
-                e -> abrirPastaDestino());
-
-// Painel de progresso
+        // Painel de progresso
         JPanel painelProgresso =
                 new JPanel(new BorderLayout(5, 5));
 
@@ -210,7 +222,7 @@ public class TelaPrincipal extends JFrame {
                 barraProgresso,
                 BorderLayout.CENTER);
 
-// Rodapé
+        // Rodapé
         JPanel painelRodape =
                 new JPanel(new BorderLayout(5, 10));
 
@@ -222,14 +234,18 @@ public class TelaPrincipal extends JFrame {
                 painelInferior,
                 BorderLayout.SOUTH);
 
-// Adicionar rodapé à janela
         painelPrincipal.add(
                 painelRodape,
                 BorderLayout.SOUTH);
 
-// Adicionar painel principal à janela
         add(painelPrincipal);
 
+        // Eventos
+        botaoAbrirPasta.addActionListener(
+                e -> abrirPastaDestino());
+
+        botaoNovaConsulta.addActionListener(
+                e -> novaConsulta());
 
         botaoProcessar.addActionListener(
                 e -> iniciarProcessamento());
@@ -310,7 +326,7 @@ public class TelaPrincipal extends JFrame {
                 new JFileChooser();
 
         chooser.setFileFilter(
-                new javax.swing.filechooser.FileNameExtensionFilter(
+                new FileNameExtensionFilter(
                         "Planilhas Excel e CSV (*.xlsx, *.csv)",
                         "xlsx",
                         "csv"));
@@ -357,16 +373,59 @@ public class TelaPrincipal extends JFrame {
         }
     }
 
+    /**
+     * Limpa somente o estado da interface.
+     * Não exclui PDFs, TXT ou logs existentes.
+     */
+    private void novaConsulta() {
+
+        if (processamentoEmAndamento) {
+            return;
+        }
+
+        campoExcel.setText("");
+        campoSigla.setText("");
+        campoCnpj.setText("");
+        campoInscricao.setText("");
+        campoDestino.setText("");
+
+        campoDestino.setBackground(Color.WHITE);
+
+        radioManual.setSelected(true);
+        cardLayout.show(painelEntrada, "MANUAL");
+
+        areaMensagens.setText("");
+
+        barraProgresso.setIndeterminate(false);
+        barraProgresso.setMinimum(0);
+        barraProgresso.setMaximum(100);
+        barraProgresso.setValue(0);
+        barraProgresso.setString("Aguardando");
+
+        labelStatus.setText(
+                "Aguardando processamento.");
+
+        botaoProcessar.setEnabled(true);
+        botaoNovaConsulta.setEnabled(true);
+        botaoAbrirPasta.setEnabled(false);
+
+        campoSigla.requestFocusInWindow();
+    }
+
     private void iniciarProcessamento() {
 
-        String destinoInformado = campoDestino.getText().trim();
+        if (processamentoEmAndamento) {
+            return;
+        }
+
+        String destinoInformado =
+                campoDestino.getText().trim();
 
         final String pastaDestino =
                 destinoInformado.isBlank()
                         ? pastaSaidaPadrao
                         : destinoInformado;
 
-        // Exibe o destino utilizado no campo da interface
         if (destinoInformado.isBlank()) {
 
             String caminhoCompleto =
@@ -374,13 +433,16 @@ public class TelaPrincipal extends JFrame {
                             .getAbsolutePath();
 
             campoDestino.setText(caminhoCompleto);
+
             campoDestino.setBackground(
                     new Color(235, 242, 250));
         }
 
-        boolean modoExcel = radioExcel.isSelected();
+        final boolean modoExcel =
+                radioExcel.isSelected();
 
-        String caminhoExcel = campoExcel.getText().trim();
+        final String caminhoExcel =
+                campoExcel.getText().trim();
 
         LojaExcel lojaManual = null;
 
@@ -390,19 +452,22 @@ public class TelaPrincipal extends JFrame {
 
                 JOptionPane.showMessageDialog(
                         this,
-                        "Selecione uma planilha Excel.");
+                        "Selecione uma planilha Excel ou CSV.");
 
                 return;
             }
 
         } else {
 
-            String sigla = campoSigla.getText().trim();
+            String sigla =
+                    campoSigla.getText().trim();
 
-            String cnpj = CnpjUtils.limpar(
-                    campoCnpj.getText().trim());
+            String cnpj =
+                    CnpjUtils.limpar(
+                            campoCnpj.getText().trim());
 
-            String inscricao = campoInscricao.getText().trim();
+            String inscricao =
+                    campoInscricao.getText().trim();
 
             if (sigla.isBlank()
                     || cnpj == null
@@ -430,24 +495,32 @@ public class TelaPrincipal extends JFrame {
             }
 
             lojaManual =
-                    new LojaExcel(cnpj, inscricao, sigla);
+                    new LojaExcel(
+                            cnpj,
+                            inscricao,
+                            sigla);
         }
 
-        final LojaExcel lojaSelecionada = lojaManual;
+        final LojaExcel lojaSelecionada =
+                lojaManual;
+
+        processamentoEmAndamento = true;
 
         botaoProcessar.setEnabled(false);
+        botaoNovaConsulta.setEnabled(false);
+        botaoAbrirPasta.setEnabled(false);
 
         areaMensagens.append(
                 "Iniciando processamento...\n");
 
+        barraProgresso.setIndeterminate(false);
         barraProgresso.setMinimum(0);
         barraProgresso.setMaximum(100);
         barraProgresso.setValue(0);
+        barraProgresso.setString("0%");
 
         labelStatus.setText(
                 "Consultando dados e gerando PDFs...");
-
-        botaoAbrirPasta.setEnabled(false);
 
         SwingWorker<ResultadoProcessamento, ProgressoProcessamento> worker =
                 new SwingWorker<>() {
@@ -476,7 +549,6 @@ public class TelaPrincipal extends JFrame {
 
                         for (ProgressoProcessamento progresso : atualizacoes) {
 
-                            // Atualiza a barra de progresso
                             barraProgresso.setIndeterminate(false);
 
                             barraProgresso.setValue(
@@ -485,7 +557,6 @@ public class TelaPrincipal extends JFrame {
                             barraProgresso.setString(
                                     progresso.getPercentual() + "%");
 
-                            // Atualiza o status
                             labelStatus.setText(
                                     "Loja: " + progresso.getSiglaLoja()
                                             + " | Processadas: "
@@ -496,10 +567,10 @@ public class TelaPrincipal extends JFrame {
                                             + " | Erros: "
                                             + progresso.getErros());
 
-                            // Registra o resultado individual da loja
-                            String status = progresso.isSucessoLoja()
-                                    ? "[OK] "
-                                    : "[ERRO] ";
+                            String status =
+                                    progresso.isSucessoLoja()
+                                            ? "[OK] "
+                                            : "[ERRO] ";
 
                             areaMensagens.append(
                                     status
@@ -508,7 +579,6 @@ public class TelaPrincipal extends JFrame {
                                             + progresso.getMensagem()
                                             + "\n");
 
-                            // Mantém a última mensagem visível
                             areaMensagens.setCaretPosition(
                                     areaMensagens.getDocument().getLength());
                         }
@@ -519,7 +589,8 @@ public class TelaPrincipal extends JFrame {
 
                         try {
 
-                            ResultadoProcessamento resultado = get();
+                            ResultadoProcessamento resultado =
+                                    get();
 
                             barraProgresso.setIndeterminate(false);
 
@@ -553,24 +624,30 @@ public class TelaPrincipal extends JFrame {
 
                             areaMensagens.append(
                                     "Processamento finalizado.\n"
-                                            + "Sucessos: " + resultado.getSucessos()
-                                            + "\nErros: " + resultado.getErros()
+                                            + "Sucessos: "
+                                            + resultado.getSucessos()
+                                            + "\nErros: "
+                                            + resultado.getErros()
                                             + "\n");
 
                         } catch (Exception e) {
 
                             Throwable causa = e;
 
-                            if (e instanceof java.util.concurrent.ExecutionException
+                            if (e instanceof ExecutionException
                                     && e.getCause() != null) {
 
                                 causa = e.getCause();
                             }
 
-                            String mensagem = causa.getMessage();
+                            String mensagem =
+                                    causa.getMessage();
 
-                            if (mensagem == null || mensagem.isBlank()) {
-                                mensagem = "Erro inesperado durante o processamento.";
+                            if (mensagem == null
+                                    || mensagem.isBlank()) {
+
+                                mensagem =
+                                        "Erro inesperado durante o processamento.";
                             }
 
                             areaMensagens.append(
@@ -583,6 +660,12 @@ public class TelaPrincipal extends JFrame {
                             labelStatus.setText(
                                     "Falha durante o processamento.");
 
+                        } finally {
+
+                            processamentoEmAndamento = false;
+
+                            botaoProcessar.setEnabled(true);
+                            botaoNovaConsulta.setEnabled(true);
                         }
                     }
                 };
@@ -592,15 +675,18 @@ public class TelaPrincipal extends JFrame {
 
     private void abrirPastaDestino() {
 
-        String caminho = campoDestino.getText().trim();
+        String caminho =
+                campoDestino.getText().trim();
 
         if (caminho.isBlank()) {
             caminho = pastaSaidaPadrao;
         }
 
-        File pasta = new File(caminho, "pdfs");
+        File pasta =
+                new File(caminho, "pdfs");
 
-        if (!pasta.exists() || !pasta.isDirectory()) {
+        if (!pasta.exists()
+                || !pasta.isDirectory()) {
 
             JOptionPane.showMessageDialog(
                     this,
